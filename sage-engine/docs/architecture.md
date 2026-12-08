@@ -46,7 +46,7 @@ flowchart TD
 | Turn logging and cost | `engine/turn_log.py` | Built; prices to be filled in |
 | Background summaries | `engine/jobs.py`, `engine/job_auth.py` | Built; needs Cloud Scheduler set up |
 | Database schema | `supabase/migrations/` | Built and tested on Postgres 16 + pgvector |
-| Tool interface + registry | `tools/base.py`, `tools/__init__.py` | Built; no tools registered yet |
+| Tools | `tools/` | PubMed search, remember/forget, knowledge search and Provider Finder built; web search, goals and Age Well next |
 | Crisis screen | `safety/` | Built: rules + model check, fixed replies, help lines by region. Needs a person's review before real users |
 | Persona | `persona/sage.md` | First draft |
 | Eval harness | `evals/` | Not started (WS6) |
@@ -55,7 +55,8 @@ flowchart TD
 
 1. **Crisis screen review** (WS5): the screen is built; its replies and help lines in
    `safety/responses.py` need a person's review, and the red-team evals need to pass.
-2. **Tools** (WS3, WS4): write each one, register it in `tools/__init__.py`.
+2. **Remaining tools** (WS3, WS4): web search, goals, Age Well snapshot. Knowledge search
+   needs the cleaned corpus loaded; Provider Finder needs `PROVIDER_FINDER_URL`.
 3. **Age Well source** (WS4): implement `AgeWellSource` and use it in `engine/container.py`.
 4. **Persona** tuning, guided by evals.
 5. Set `CHAT_ENABLED=true`.

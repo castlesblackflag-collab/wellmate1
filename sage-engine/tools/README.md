@@ -31,15 +31,23 @@ A few things every tool should do:
 - Raise or return `is_error=True` on failure, never return empty results that hide a problem.
 - Come with a test in `tests/`.
 
-## Planned tools
+## Tools
 
-| Tool | What it does | Workstream |
+| Tool | What it does | Status |
 |---|---|---|
-| `knowledge_search` | Searches our cleaned Q&A corpus and curated sources in pgvector | WS3 |
-| `literature_search` | PubMed search with PMIDs as citations | WS3 |
-| `web_search` | Current information from trusted sites | WS3 |
-| `user_profile` | Reads what Sage knows about the user | WS4 |
-| `remember` | Saves a new fact or preference the user shared | WS4 |
-| `agewell_snapshot` | Trends, recent logs, minutes earned (reads only; scoring stays in the Age Well engine) | WS4 |
-| `goals` | Reads and updates goals and reflections | WS4 |
-| `find_provider` | Provider Finder, ported from the existing Places + NPI logic | WS4 |
+| `literature_search` | PubMed search; returns abstracts with PMIDs as citations | Built. Always offered (no key needed; `NCBI_API_KEY` raises the rate limit). Not yet called live |
+| `remember` / `forget` | Save or remove a fact or preference about the signed-in person | Built |
+| `knowledge_search` | Our own library in `sage_knowledge_chunks` (pgvector) | Built; returns nothing until the cleaned corpus is loaded with `engine/knowledge.py` `index_chunks` |
+| `find_provider` | Calls the Provider Finder service (`app/`) | Built; offered only when `PROVIDER_FINDER_URL` points at a running deployment |
+| `web_search` | Current information from trusted sites | Not started (provider not chosen) |
+| `goals` | Read and update goals and reflections | Not started (needs the existing Supabase goals schema) |
+| `agewell_snapshot` | Trends, recent logs, minutes earned (read only) | Not started (WS4) |
+
+A tool only shows up for Sage when what it needs is configured (see `build_registry` in
+`tools/__init__.py`), so Sage is never offered a tool that can't work.
+
+## Loading the knowledge library
+
+`engine/knowledge.py` has `Chunk` and `index_chunks(client, embedder, model_name, chunks)`.
+A cleanup script in `data/` builds `Chunk`s (each needs a `url` or `source_id` so it can be
+cited), and `index_chunks` embeds them, skips duplicates by content hash and stores them.

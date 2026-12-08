@@ -10,6 +10,7 @@ from engine.agent import Sage
 from engine.context import ContextBuilder, NoAgeWellSource
 from engine.conversations import ConversationStore, SupabaseConversationStore
 from engine.db import get_supabase
+from engine.embeddings import VertexEmbedder
 from engine.errors import NotBuiltYetError
 from engine.model_adapter import ModelAdapter, get_adapter
 from engine.persona import load_persona
@@ -41,10 +42,12 @@ def get_sage(s: Settings = Depends(get_settings)) -> Sage:
         raise NotBuiltYetError("No crisis screen registered in safety/__init__.py; chat stays off")
 
     memory = get_memory_store()
+    supabase = get_supabase()
+    embedder = VertexEmbedder(s.embedding_model, s.embedding_dimensions, s.gcp_project_id, s.google_model_region)
     return Sage(
         settings=s,
         model=get_adapter(s.chat_provider, s.chat_model, s.region_for(s.chat_provider), s.gcp_project_id),
-        tools=build_registry(s),
+        tools=build_registry(s, memory=memory, supabase=supabase, embedder=embedder),
         conversations=get_conversation_store(),
         context=ContextBuilder(
             persona=load_persona(), memory=memory, agewell=NoAgeWellSource(), summary_count=s.summary_count

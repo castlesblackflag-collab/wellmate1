@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     ncbi_api_key: SecretStr | None = None
     web_search_api_key: SecretStr | None = None
     google_places_api_key: SecretStr | None = None
+    # The running Provider Finder service (app/ in this repo). find_provider appears only when set.
+    provider_finder_url: str | None = None
 
     # Embeddings for knowledge search (WS3). The vector size must match the database column.
     embedding_model: str = "text-embedding-005"
