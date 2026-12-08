@@ -63,6 +63,16 @@ logged with a blank cost rather than an estimate.
 ### D15. The app reads user data from the engine, never from the sage_ tables directly
 Keeps one place that enforces "your data only" and lets the tables stay service-role only.
 
+### D16. Claude runs on the "us" multi-region endpoint (Dec 2026)
+"global" is about 10% cheaper but gives no guarantee where requests are processed. "us"
+keeps processing inside the United States and still spreads load across US regions. It costs
+the same as a single region. `MODEL_REGION` switches it; Gemini and embeddings use
+`GOOGLE_MODEL_REGION`.
+
+### D17. Database changes deploy through the Supabase GitHub integration
+sagev2 watches `sage-engine/supabase/` on `main`. New migrations go live on merge, so nobody
+pastes SQL by hand and the repo stays the record of the schema.
+
 ---
 
 ## Open

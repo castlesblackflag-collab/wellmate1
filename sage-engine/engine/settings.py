@@ -34,9 +34,13 @@ class Settings(BaseSettings):
     # Google Cloud
     gcp_project_id: str = "wellmate-i"
     gcp_region: str = "us-central1"
-    # Region used for model calls on Vertex AI. Claude models are offered in specific regions
-    # (and a "global" endpoint); confirm in Model Garden which ones our project can use.
-    model_region: str = "us-east5"
+    # Where Claude requests are processed. "us" keeps processing inside the United States while
+    # spreading load across US regions. "global" is about 10% cheaper but gives no guarantee about
+    # where health data is processed, so we don't use it. A single region (e.g. "us-east5") also works.
+    model_region: str = "us"
+    # Where Gemini and embedding requests go. Kept separate because Google's own models use
+    # ordinary regions here.
+    google_model_region: str = "us-central1"
 
     # Models. Vertex AI model IDs carry a version suffix; confirm the exact IDs in Model Garden.
     chat_provider: Literal["claude", "gemini", "fake"] = "claude"
@@ -94,6 +98,9 @@ class Settings(BaseSettings):
             if "fake" in (self.chat_provider, self.background_provider):
                 raise ValueError("The fake model provider is for tests only, not production.")
         return self
+
+    def region_for(self, provider: str) -> str:
+        return self.model_region if provider == "claude" else self.google_model_region
 
     @property
     def supabase_configured(self) -> bool:

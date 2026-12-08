@@ -1,0 +1,14 @@
+# Settings for the Supabase GitHub integration and the Supabase CLI.
+#
+# The integration on the sagev2 project should point its working directory at `sage-engine`
+# (the folder that contains this supabase/ folder) and its production branch at `main`. Each
+# merge to main then applies any new files in supabase/migrations/ to the database.
+#
+# Settings below only affect local development and preview branches. Supabase skips them for
+# the production project unless a [remotes] block opts in, so nothing here changes sagev2's
+# auth, API or storage settings.
+
+project_id = "sage-engine"
+
+[db]
+major_version = 17
