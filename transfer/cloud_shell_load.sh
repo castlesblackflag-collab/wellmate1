@@ -15,6 +15,7 @@ git clone -q --depth 1 -b castle/library-transfer https://github.com/castlesblac
 cd "$WORK/sage-engine"
 
 echo "== 2/6 Unlocking the library file"
+mkdir -p data/working
 openssl enc -d -aes-256-cbc -pbkdf2 -in ../transfer/library.enc -out data/working/library.jsonl.gz -pass "pass:$PASS"
 echo "11293fb510f227f914896770def1d49c05fc00d6e887f143b105e960678b8543  data/working/library.jsonl.gz" | sha256sum -c -
 
