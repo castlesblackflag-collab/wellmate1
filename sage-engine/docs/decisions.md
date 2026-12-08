@@ -86,6 +86,12 @@ calls it over HTTP (`PROVIDER_FINDER_URL`), so there's one copy of that logic to
 ### D20. Knowledge only goes in with a citable source
 `index_chunks` refuses any chunk without a URL or source ID, and dedupes by content hash.
 
+### D21. The library holds only material we can credit
+NIH answers (MedQuAD) are credited to the institute that wrote them, Wellmate content to The
+Wellmate. Forum replies, AI-generated answers and anything of unknown origin stay out, with
+the reason recorded in `data/library.py`. The library is checked first; PubMed covers research
+questions, gaps and anything time-sensitive.
+
 ---
 
 ## Open

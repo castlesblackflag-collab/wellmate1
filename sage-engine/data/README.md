@@ -1,31 +1,72 @@
-# Data
+# Data: Sage's knowledge library
 
-Scripts and notes for cleaning and indexing Sage's knowledge sources. Raw files stay out of
-git (`data/raw/` and `data/working/` are ignored); scripts and findings go here.
+Sage answers from three places: what the model already knows, research it looks up on PubMed
+(`literature_search`), and this library (`knowledge_search`). The library is the vetted,
+fast, cheap layer: plain-language health information Sage can quote and credit.
 
-## What we have in the old Q&A files
+## What's in it (December 2026)
 
-I ran a quick comparison of the files from the Dialogflow days. Short version: there's a lot
-less unique content than the file count suggests.
+About **20,000 passages**, every one credited to the organization that wrote it:
 
-| File | Rows | What it really is |
-|---|---|---|
-| `MedicalQuestionAnswering.csv` | 16,406 | MedQuAD-style NIH Q&A: 14,297 unique questions, 16,358 unique question-answer pairs |
-| The nine topic files (Cancer, Senior Health, etc.) | 16,406 total | Exactly the file above, split by topic |
-| `medical QA 16K.csv` (uploaded twice) | 16,359 | Same questions again; the two copies are identical |
-| `medical QA AI train.csv` | 16,407 | Same questions again |
-| `QA 40K.xlsx` | 40,442 | The same 14,297 questions plus about 24,000 forum-style doctor replies |
-| `mental health QA.csv` | 172 | Separate, small |
-| `healthcare assist AI QA training.csv` | 500 | Separate, small |
+| Publisher | Passages |
+|---|---|
+| Genetic and Rare Diseases Information Center (NIH) | ~7,000 |
+| MedlinePlus Genetics (formerly Genetics Home Reference) | ~6,100 |
+| National Cancer Institute | ~1,900 |
+| National Institute of Diabetes and Digestive and Kidney Diseases | ~1,700 |
+| National Heart, Lung, and Blood Institute | ~1,200 |
+| NIHSeniorHealth (now National Institute on Aging) | ~1,100 |
+| National Institute of Neurological Disorders and Stroke | ~1,100 |
+| MedlinePlus (National Library of Medicine) | ~1,000 |
+| The Wellmate: Foundations of Whole Health | 461 |
+| Centers for Disease Control and Prevention | ~380 |
 
-So the core is roughly 14,300 NIH-sourced questions, plus a large set of forum answers that
-would need a careful look before Sage cites them, since they're individual replies rather
-than vetted references. The 38,889 pairs in Firestore are very likely mostly these same rows.
+The NIH material is the MedQuAD collection (Ben Abacha and Demner-Fushman, BMC
+Bioinformatics, 2019; CC BY 4.0), gathered from NIH websites in 2017. Each passage carries that
+year, and Sage is told to confirm anything time-sensitive with current research.
 
-None of this covers cannabis or integrative care in any depth, which is where the curated
-source list (WS3) comes in.
+Cleaning removed about 1,100 answers that were only lists of links, a handful that were just
+the question repeated, and exact duplicates. Long answers are split into passages of up to
+about 1,800 characters, each starting with its question.
 
-## Where it ends up
+## What's not in it, and why
 
-Cleaned, deduplicated chunks go into `sage_knowledge_chunks` with a `content_hash` (the table
-rejects duplicates) and a real source URL for each one.
+Every excluded file is listed in `data/library.py` with its reason. In short:
+
+- **QA 40K / Medical_Intelligence_DatasetQA:** the same NIH questions again, plus ~24,000
+  anonymous forum-style doctor replies and generated symptom-to-diagnosis answers, some of
+  them medically wrong. Nothing to credit.
+- **NHSQA_500 / healthcare assist AI QA training** (identical): AI-generated answers written
+  in the NHS's name, with figures and references that would each need checking.
+- **mental health QA:** mixed, unknown origins. Can come in if we confirm the source.
+- **disease_dataset / Diseases_Symptoms:** symptom-to-disease tables of unknown origin, and
+  mapping symptoms to a disease is a diagnosis.
+- **food-allergy-analysis (Zenodo):** patient-level research data. Useful for statistics,
+  not for quoting.
+
+## Building and loading
+
+Raw files go in `data/raw/` and outputs in `data/working/`; both stay out of git.
+
+```
+data/raw/medquad/    the nine NIH topic CSVs + medical_QA_AI_train.csv (for question types)
+data/raw/wellmate/   Full_Foundations_of_Whole_Health_Q_A.xlsx
+```
+
+From `sage-engine/` (or ask Claude Code):
+
+1. `python -m data.library build` writes `data/working/library.jsonl` and a report.
+2. `python -m data.load_library --dry-run` shows counts and cost (about $0.53 for the full set).
+3. `python -m data.load_library` embeds and loads it into Supabase. Safe to stop and re-run;
+   passages already loaded are skipped before anything is paid for.
+4. `python -m scripts.live_check` then shows the knowledge search function answering.
+
+## Adding new material
+
+1. Put the files in `data/raw/<folder>/`.
+2. Add a `Source` in `data/library.py`: who published it (that's who Sage credits), a URL, and
+   a loader. Q&A tables and plain-text/Markdown documents work today; PDFs, web pages and
+   structured data each get a loader when we have real examples.
+3. Build, check the report, load. Only new passages are embedded.
+
+Rule of thumb: if we can't say who wrote it, Sage shouldn't quote it.

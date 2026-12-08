@@ -15,10 +15,12 @@ from tools.base import Tool, ToolContext
 class KnowledgeSearch(Tool):
     name = "knowledge_search"
     description = (
-        "Search The Wellmate's own vetted health library: plain-language health information from "
-        "public health sources and curated material on integrative care and medical cannabis. Use it "
-        "for general explanations of conditions, symptoms, treatments and wellbeing practices. For the "
-        "latest research, use literature_search instead. Cite the sources it returns."
+        "Search The Wellmate's own vetted health library: plain-language answers written by NIH "
+        "institutes (National Cancer Institute, NIDDK, NINDS, NHLBI, CDC, MedlinePlus, rare-disease and "
+        "genetics resources) and The Wellmate's own whole-health guidance. Check it first for "
+        "explanations of conditions, symptoms, causes, inheritance, tests and treatment options. Credit "
+        "the publisher it returns. Each result has an as_of year; for anything that may have changed "
+        "since (new treatments, drug guidance), confirm with literature_search."
     )
     activity_label = "Checking our health library"
 
@@ -43,17 +45,20 @@ class KnowledgeSearch(Tool):
         rows = res.data or []
         results, citations = [], []
         for row in rows:
+            meta = row.get("metadata") or {}
+            publisher = meta.get("publisher") or "Wellmate health library"
             results.append(
                 {
                     "title": row.get("title"),
-                    "content": (row.get("content") or "")[:1500],
-                    "source": row.get("url") or row.get("source_id"),
+                    "content": (row.get("content") or "")[:2000],
+                    "publisher": publisher,
+                    "as_of": meta.get("collected"),
                     "similarity": round(float(row.get("similarity") or 0), 3),
                 }
             )
             citations.append(
                 Citation(
-                    title=row.get("title") or "Wellmate health library",
+                    title=f"{publisher}: {row.get('title')}" if row.get("title") else publisher,
                     url=row.get("url"),
                     source_type=row.get("source_type") or "corpus",
                     identifier=row.get("source_id"),

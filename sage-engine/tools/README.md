@@ -37,7 +37,7 @@ A few things every tool should do:
 |---|---|---|
 | `literature_search` | PubMed search; returns abstracts with PMIDs as citations | Built. Always offered (no key needed; `NCBI_API_KEY` raises the rate limit). Not yet called live |
 | `remember` / `forget` | Save or remove a fact or preference about the signed-in person | Built |
-| `knowledge_search` | Our own library in `sage_knowledge_chunks` (pgvector) | Built; returns nothing until the cleaned corpus is loaded with `engine/knowledge.py` `index_chunks` |
+| `knowledge_search` | Our own library in `sage_knowledge_chunks` (pgvector): ~20,000 NIH and Wellmate passages, each credited to its publisher | Built; library built, needs loading (`data/README.md`) |
 | `find_provider` | Calls the Provider Finder service (`app/`) | Built; offered only when `PROVIDER_FINDER_URL` points at a running deployment |
 | `web_search` | Current information from trusted sites | Not started (provider not chosen) |
 | `goals` | Read and update goals and reflections | Not started (needs the existing Supabase goals schema) |
@@ -48,6 +48,4 @@ A tool only shows up for Sage when what it needs is configured (see `build_regis
 
 ## Loading the knowledge library
 
-`engine/knowledge.py` has `Chunk` and `index_chunks(client, embedder, model_name, chunks)`.
-A cleanup script in `data/` builds `Chunk`s (each needs a `url` or `source_id` so it can be
-cited), and `index_chunks` embeds them, skips duplicates by content hash and stores them.
+See `data/README.md`: `python -m data.library build`, then `python -m data.load_library`.
