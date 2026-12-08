@@ -55,8 +55,9 @@ flowchart TD
 
 1. **Crisis screen review** (WS5): the screen is built; its replies and help lines in
    `safety/responses.py` need a person's review, and the red-team evals need to pass.
-2. **Remaining tools** (WS3, WS4): web search, goals, Age Well snapshot. Knowledge search
-   needs the cleaned corpus loaded; Provider Finder needs `PROVIDER_FINDER_URL`.
+2. **Remaining tools** (WS3, WS4): web search, goals, Age Well snapshot. The knowledge library
+   is built (~20,000 credited passages) and needs loading (`data/README.md`); Provider Finder
+   needs `PROVIDER_FINDER_URL`.
 3. **Age Well source** (WS4): implement `AgeWellSource` and use it in `engine/container.py`.
 4. **Persona** tuning, guided by evals.
 5. Set `CHAT_ENABLED=true`.

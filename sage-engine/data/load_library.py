@@ -1,0 +1,109 @@
+"""Loads the built library into Supabase, with embeddings, so Sage's knowledge_search can use it.
+
+    python -m data.load_library --dry-run          # counts and cost, touches nothing
+    python -m data.load_library                    # load data/working/library.jsonl
+    python -m data.load_library --file other.jsonl --limit 200
+
+Needs SUPABASE_URL and SUPABASE_SERVICE_KEY (in .env or the environment) and a Google login
+that can use Vertex AI (`gcloud auth application-default login` once on your machine).
+
+Safe to stop and re-run: chunks already in the table are skipped before anything is
+embedded, so nothing is paid for twice.
+"""
+
+import argparse
+import asyncio
+import sys
+import time
+from pathlib import Path
+
+from data.library import EMBED_PRICE_PER_1K_CHARS, WORKING, read_library
+from engine.embeddings import Embedder, VertexEmbedder
+from engine.errors import UpstreamError
+from engine.knowledge import Chunk, content_hash, index_chunks
+from engine.storage import run_db
+
+
+async def existing_hashes(client, page: int = 1000) -> set[str]:
+    hashes: set[str] = set()
+    start = 0
+    while True:
+        res = await run_db(
+            "read existing hashes",
+            lambda s=start: (
+                client.table("sage_knowledge_chunks")
+                .select("content_hash")
+                .order("content_hash")
+                .range(s, s + page - 1)
+                .execute()
+            ),
+        )
+        rows = res.data or []
+        hashes.update(r["content_hash"] for r in rows)
+        if len(rows) < page:
+            return hashes
+        start += page
+
+
+async def load(
+    chunks: list[Chunk],
+    client,
+    embedder: Embedder,
+    model_name: str,
+    *,
+    batch: int = 25,
+    retries: int = 4,
+    pause: float = 2.0,
+    progress=print,
+) -> dict:
+    have = await existing_hashes(client)
+    todo = [c for c in chunks if content_hash(c.content) not in have]
+    progress(f"{len(chunks)} chunks in file, {len(chunks) - len(todo)} already loaded, {len(todo)} to go.")
+    sent = 0
+    for start in range(0, len(todo), batch):
+        group = todo[start : start + batch]
+        for attempt in range(retries + 1):
+            try:
+                sent += await index_chunks(client, embedder, model_name, group, batch=batch)
+                break
+            except UpstreamError as exc:
+                if attempt == retries:
+                    progress(f"Stopped after {sent} chunks: {exc}. Re-run to continue where it left off.")
+                    return {"loaded": sent, "remaining": len(todo) - sent, "error": str(exc)}
+                wait = pause * (2**attempt)
+                progress(f"  hiccup ({exc}); retrying in {wait:.0f}s")
+                await asyncio.sleep(wait)
+        if (start // batch) % 20 == 0 or start + batch >= len(todo):
+            progress(f"  {sent}/{len(todo)} loaded")
+    return {"loaded": sent, "remaining": 0, "error": None}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--file", type=Path, default=WORKING / "library.jsonl")
+    parser.add_argument("--dry-run", action="store_true", help="show counts and cost; load nothing")
+    parser.add_argument("--limit", type=int, default=None, help="load only the first N chunks (for a trial run)")
+    args = parser.parse_args()
+
+    if not args.file.exists():
+        print(f"No library file at {args.file}. Build it first: python -m data.library build")
+        return 1
+    chunks = list(read_library(args.file))[: args.limit]
+    chars = sum(len(c.content) for c in chunks)
+    print(f"{len(chunks)} chunks, {chars:,} characters, about ${chars / 1000 * EMBED_PRICE_PER_1K_CHARS:.2f} to embed.")
+    if args.dry_run:
+        return 0
+
+    from engine.db import get_supabase
+    from engine.settings import get_settings
+
+    s = get_settings()
+    embedder = VertexEmbedder(s.embedding_model, s.embedding_dimensions, s.gcp_project_id, s.google_model_region)
+    started = time.monotonic()
+    result = asyncio.run(load(chunks, get_supabase(), embedder, s.embedding_model))
+    print(f"Done in {time.monotonic() - started:.0f}s: {result}")
+    return 0 if not result["error"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
