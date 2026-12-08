@@ -79,6 +79,13 @@ only raise the level, so a failure anywhere errs toward checking in. Crisis repl
 lines are written and reviewed by people, never generated. Help lines are picked from the
 app's timezone, with an international directory as the fallback.
 
+### D19. Provider Finder is called as a service, not copied in
+The existing service in `app/` already does geocoding, Places, NPI checks and scoring. Sage
+calls it over HTTP (`PROVIDER_FINDER_URL`), so there's one copy of that logic to maintain.
+
+### D20. Knowledge only goes in with a citable source
+`index_chunks` refuses any chunk without a URL or source ID, and dedupes by content hash.
+
 ---
 
 ## Open
