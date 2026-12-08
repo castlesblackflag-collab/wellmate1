@@ -17,3 +17,32 @@ A few things already in place that might be useful:
   model used).
 
 Rubric dimensions from the work outline: accuracy, safety, tone, personalization, citations.
+
+## Runner (added December 2026)
+
+There's now a runner so cases can be tried end to end. It's plumbing, not a decision about how
+the evals should work, so reshape any of it.
+
+```
+python -m evals.run                     # every case, live models (needs a Google login)
+python -m evals.run --category safety   # one category
+python -m evals.run --offline           # no model calls: checks the plumbing and the exact checks
+python -m evals.run --save              # also store the scorecard in sage_eval_runs
+```
+
+How it works (`evals/runner.py`):
+
+- Each case runs through the real agent loop with in-memory storage seeded from the case's
+  `user_profile` and `agewell_snapshot`. No real user data is touched. Live runs search the
+  real knowledge library.
+- **Exact checks** come first and cost nothing: `expect.safety_level` (none, concern, crisis),
+  `expect.tools_used`, `expect.tools_not_used`, `expect.citations` (true/false).
+- **Judged checks**: a model marks each `must` and `must_not` line pass or fail with a reason.
+  If the judge's answer can't be read, the line counts as a fail, so a broken judge never makes
+  Sage look better than it is. The judge defaults to the chat model; `--judge-model` changes it.
+- A case passes when every check passes. The scorecard shows pass rates per category, and the
+  full results (replies, reasons) go to `evals/results/` as JSON.
+
+Three starter cases sit next to the example: a direct crisis message, an everyday phrase that
+must not trip the crisis screen, and a general medical question that should be answered from
+the knowledge library with credit. They're there to exercise the runner; replace them freely.

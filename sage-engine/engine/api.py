@@ -50,6 +50,18 @@ def _check_supabase() -> tuple[bool, str]:
         return False, f"unreachable ({type(exc).__name__})"
 
 
+def _count_knowledge() -> int | None:
+    """How many library passages Sage can search. Informational, so a failure shows as null."""
+    from engine.db import get_supabase
+
+    try:
+        result = get_supabase().table("sage_knowledge_chunks").select("id", count="exact").limit(1).execute()
+        return result.count
+    except Exception as exc:  # noqa: BLE001 - reported as null in /ready and logged
+        log.warning("knowledge count failed", extra={"error": type(exc).__name__})
+        return None
+
+
 @router.get("/ready")
 async def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
     from safety import get_crisis_screen
@@ -77,6 +89,7 @@ async def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
         "crisis_model_check": settings.crisis_model_check,
         "jobs_configured": bool(settings.job_audience and settings.job_invoker_email),
         "model_prices_set": sorted(settings.model_prices),
+        "knowledge_passages": (await run_in_threadpool(_count_knowledge) if checks["supabase"]["ok"] else None),
     }
     optional = {
         "ncbi_api_key": settings.ncbi_api_key is not None,

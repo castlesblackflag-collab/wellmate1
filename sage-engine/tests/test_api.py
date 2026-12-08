@@ -90,3 +90,22 @@ def test_cors_allows_app_origin(client_factory):
 
 def test_docs_hidden_in_production(client_factory):
     assert client_factory(environment="production").get("/docs").status_code == 404
+
+
+def test_ready_shows_how_many_library_passages_are_loaded(client_factory, monkeypatch):
+    from engine import api
+
+    monkeypatch.setattr(api, "_check_supabase", lambda: (True, "reachable"))
+    monkeypatch.setattr(api, "_count_knowledge", lambda: 20000)
+    body = client_factory(supabase_url="https://x.supabase.co", supabase_service_key="k").get("/ready").json()
+    assert body["status"]["knowledge_passages"] == 20000
+
+
+def test_knowledge_count_failure_is_null_not_an_error(monkeypatch):
+    from engine import api, db
+
+    def boom():
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(db, "get_supabase", boom)
+    assert api._count_knowledge() is None
