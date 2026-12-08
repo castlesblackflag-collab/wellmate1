@@ -84,3 +84,8 @@ class FakeSupabase:
 
     def table(self, name):
         return FakeQuery(self, name)
+
+    def rpc(self, name, params=None):
+        query = FakeQuery(self, f"rpc:{name}")
+        query.ops.append(("rpc", (name, params), {}))
+        return query

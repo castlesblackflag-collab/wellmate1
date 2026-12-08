@@ -29,7 +29,7 @@ def get_memory_store() -> MemoryStore:
 
 def get_background_model() -> ModelAdapter:
     s = get_settings()
-    return get_adapter(s.background_provider, s.background_model, s.model_region, s.gcp_project_id)
+    return get_adapter(s.background_provider, s.background_model, s.region_for(s.background_provider), s.gcp_project_id)
 
 
 def get_sage() -> Sage:
@@ -43,7 +43,7 @@ def get_sage() -> Sage:
     memory = get_memory_store()
     return Sage(
         settings=s,
-        model=get_adapter(s.chat_provider, s.chat_model, s.model_region, s.gcp_project_id),
+        model=get_adapter(s.chat_provider, s.chat_model, s.region_for(s.chat_provider), s.gcp_project_id),
         tools=build_registry(s),
         conversations=get_conversation_store(),
         context=ContextBuilder(

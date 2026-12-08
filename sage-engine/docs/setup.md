@@ -24,14 +24,29 @@ Gemini Flash shows as available too, for the bake-off.
 **Secrets.** Security > Secret Manager > Create secret, one per key in the inventory. Use the
 exact names from the inventory so they match the code.
 
-## 2. Supabase
+## 2. Supabase (project `sagev2`, organization `wellmate`)
 
-1. Database > Extensions > enable `vector` (choose the `extensions` schema if asked).
-2. SQL Editor > New query > paste each file from `supabase/migrations/`, oldest first > Run.
-3. Table Editor should now show seven `sage_` tables, and `sage_conversations` has a
+sagev2 is linked to this repo through Supabase's GitHub integration, so database changes
+deploy themselves: every merge to `main` applies any new files in `supabase/migrations/`.
+For that to work, two settings in sagev2 need to point at the right place
+(Project Settings > Integrations > GitHub):
+
+- **Working directory:** `sage-engine` (the folder that holds `supabase/`)
+- **Production branch:** `main`
+
+Then:
+
+1. After the next merge to `main`, check the deployment under the integration's deployment
+   history. Table Editor should show seven `sage_` tables, and `sage_conversations` has a
    `summarized_at` column.
-4. Project Settings > API: the Project URL goes in `SUPABASE_URL`, the `service_role` key
+2. If the integration isn't set up or a deploy fails, the manual route still works:
+   SQL Editor > New query > paste each migration file, oldest first > Run. Each file is safe
+   to run again.
+3. Project Settings > API: the Project URL goes in `SUPABASE_URL`, the `service_role` key
    goes into Secret Manager as `SUPABASE_SERVICE_KEY`.
+
+Free Supabase projects pause after about a week without activity. Fine while we build; worth
+upgrading before real users rely on Sage.
 
 ## 3. Deploying to Cloud Run (from the console)
 
@@ -67,7 +82,18 @@ pricing page, for example
 `{"claude-sonnet-5-5": {"input": 0, "output": 0, "cache_read": 0}}` with the real numbers.
 Use the exact model IDs set in `CHAT_MODEL` and `BACKGROUND_MODEL`.
 
-## 6. Running on your own machine
+## 6. Live check
+
+Once keys are in place, `python -m scripts.live_check` (from `sage-engine/`, or ask Claude
+Code to run it) checks each setting, every Supabase table, the knowledge search function, a
+one-word call to each model, and embeddings. It prints PASS, FAIL or SKIP for each with a
+plain explanation, never shows secret values, and costs a fraction of a cent.
+`--no-models` skips the model calls.
+
+Running it on your own machine needs `gcloud auth application-default login` once for the
+model calls, plus `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `.env`.
+
+## 7. Running on your own machine
 
 The easiest route is to ask Claude Code: "set up the sage-engine folder locally and run the
 tests". Behind the scenes that's:
@@ -79,7 +105,7 @@ tests". Behind the scenes that's:
 5. For model calls later: `gcloud auth application-default login` once, so your machine can
    reach Vertex AI with your own Google account.
 
-## 7. GitHub
+## 8. GitHub
 
 - Branch protection on the default branch: require a pull request and the "Sage engine CI" check to pass.
 - Labels `WS1` to `WS9`, plus `bug` and `blocked`.
