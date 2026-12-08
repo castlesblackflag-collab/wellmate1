@@ -48,7 +48,22 @@ Then:
 Free Supabase projects pause after about a week without activity. Fine while we build; worth
 upgrading before real users rely on Sage.
 
-## 3. Deploying to Cloud Run (from the console)
+## 3. Deploying to Cloud Run
+
+**The quick way.** Open Cloud Shell (shell.cloud.google.com, signed in to the account that owns
+`wellmate-i`) and paste:
+
+```
+curl -sL https://raw.githubusercontent.com/castlesblackflag-collab/wellmate1/main/sage-engine/deploy/cloud_shell_deploy.sh | bash
+```
+
+`deploy/cloud_shell_deploy.sh` turns on the needed APIs, deploys `main` from source, sets the
+production variables and the Supabase secret, creates the `sage-scheduler` account and the
+15-minute job (section 4), and prints `/health` and `/ready`. It's safe to re-run, and each
+re-run deploys the latest `main`. Chat stays off. `/ready` also shows `knowledge_passages`, the
+number of library passages loaded.
+
+**The console way**, if you'd rather click through it or need to change something:
 
 Cloud Run > Deploy container > Service > "Continuously deploy from a repository":
 - Repository: `castlesblackflag-collab/wellmate1`, and the branch we deploy from

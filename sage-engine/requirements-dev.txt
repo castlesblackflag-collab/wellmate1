@@ -6,3 +6,4 @@ ruff>=0.6
 # Building the knowledge library (data/), not needed on Cloud Run
 pandas>=2.2
 openpyxl>=3.1
+pyyaml>=6

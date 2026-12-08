@@ -109,8 +109,9 @@ sign-in on your own machine; the app refuses to start with it in production.
 
 The full architecture is built and tested: streaming chat, the agent loop, Claude and Gemini
 adapters, conversations, memory, turn logging, background summaries, embeddings. What's
-still missing: the web search, goals and Age Well tools, the Age Well source, loading the
-built knowledge library into Supabase (`data/README.md`) and a tuned persona. Built tools: PubMed search, remember/forget, knowledge
+still missing: the web search, goals and Age Well tools, the Age Well source and a tuned
+persona. The knowledge library load into sagev2 was started from Cloud Shell on 8 Dec 2026, completion unverified (`/ready` shows the
+passage count). Deploys: `deploy/cloud_shell_deploy.sh`. Evals: `python -m evals.run`. Built tools: PubMed search, remember/forget, knowledge
 search, Provider Finder. The
 crisis screen is built (`safety/`) but its replies need a person's review and the red-team
 evals need to pass before `CHAT_ENABLED=true` for real users. `docs/architecture.md` has the list of what's left.

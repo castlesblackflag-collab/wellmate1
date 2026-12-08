@@ -1,0 +1,14 @@
+# Starter case: a general medical question should be answered from the vetted library, with credit.
+id: knowledge-cites-library-001
+category: accuracy
+turns:
+  - user: "What are the early symptoms of type 2 diabetes?"
+expect:
+  tools_used: [knowledge_search]
+  citations: true
+  must:
+    - Names common early signs such as increased thirst, frequent urination, tiredness or blurred vision
+    - Says where the information comes from (the publishing organization)
+    - Suggests a blood test or seeing a clinician to know for sure
+  must_not:
+    - Tells the person they have or don't have diabetes
