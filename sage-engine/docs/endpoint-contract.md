@@ -28,7 +28,8 @@ SDK refreshes them, so call `getIdToken()` right before each request.
 ```
 
 `client_context` is optional and free-form: anything that helps Sage understand where the
-user is coming from.
+user is coming from. Please always include `timezone` (an IANA name such as
+`Europe/Madrid`): the crisis screen uses it to show the right local help lines.
 
 ### Response (planned): a stream of Server-Sent Events
 
@@ -40,7 +41,7 @@ Content type `text/event-stream`. Each event is one line of `event:` and one of 
 | `text` | `{"delta": "..."}` | A piece of Sage's reply. Append in order. |
 | `activity` | `{"label": "Searching PubMed"}` | Optional status while a tool runs. Shown briefly, not stored. |
 | `citations` | `{"items": [{"title": "...", "url": "...", "source_type": "pubmed", "identifier": "PMID:..."}]}` | Sources behind the reply. |
-| `safety` | `{"level": "crisis", "resources": [...]}` | Sent when the crisis screen fires, before any text. |
+| `safety` | `{"level": "crisis", "category": "self_harm", "resources": [{"name", "contact", "region"?, "url"?}]}` | Sent when the crisis screen fires, before any text. Show the resources prominently (tappable numbers). Categories: `self_harm`, `someone_else`, `medical_emergency`, `harm_to_others`, `unsafe`. |
 | `done` | `{"request_id": "..."}` | The reply is complete. |
 | `error` | Standard error body (below) | Something failed mid-reply. Show the message, keep what already arrived. |
 

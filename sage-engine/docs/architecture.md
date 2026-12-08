@@ -47,13 +47,14 @@ flowchart TD
 | Background summaries | `engine/jobs.py`, `engine/job_auth.py` | Built; needs Cloud Scheduler set up |
 | Database schema | `supabase/migrations/` | Built and tested on Postgres 16 + pgvector |
 | Tool interface + registry | `tools/base.py`, `tools/__init__.py` | Built; no tools registered yet |
-| Crisis screen | `safety/` | Interface only, by design. Chat can't run until it exists |
+| Crisis screen | `safety/` | Built: rules + model check, fixed replies, help lines by region. Needs a person's review before real users |
 | Persona | `persona/sage.md` | First draft |
 | Eval harness | `evals/` | Not started (WS6) |
 
 ## What's left before Sage can talk
 
-1. **Crisis screen** (WS5): implement `CrisisScreen`, register it in `safety/__init__.py`.
+1. **Crisis screen review** (WS5): the screen is built; its replies and help lines in
+   `safety/responses.py` need a person's review, and the red-team evals need to pass.
 2. **Tools** (WS3, WS4): write each one, register it in `tools/__init__.py`.
 3. **Age Well source** (WS4): implement `AgeWellSource` and use it in `engine/container.py`.
 4. **Persona** tuning, guided by evals.
@@ -63,8 +64,24 @@ Everything between those pieces (streaming, saving, memory, logging, summaries) 
 
 ## Switching chat on is deliberately two steps
 
-`CHAT_ENABLED=true` alone isn't enough. `get_sage()` also refuses to build Sage while no
-crisis screen is registered, so the endpoint answers 501 until both are true.
+Chat runs only when `CHAT_ENABLED=true` and a crisis screen is registered. The screen now
+exists, so `CHAT_ENABLED` is the switch. Keep it off for real users until the crisis replies
+have been reviewed and the red-team evals pass.
+
+## How the crisis screen works
+
+1. **Rules** (`safety/rules.py`) look for first-person or situational phrases, not bare
+   keywords, so "what does research say about suicide risk?" isn't treated as a crisis.
+   "I'm not suicidal" becomes a gentle check-in rather than being ignored.
+2. **The model check** (`safety/classifier.py`) asks the background model for a structured
+   judgement when the message contains sensitive words. It catches indirect wording and
+   tells "I could kill him" (frustration) from a sincere threat. It can raise the level,
+   never lower it. If it fails or times out on a sensitive message, the result is at least
+   a concern.
+3. **A crisis** gets a fixed reply written by us and help lines for the person's region
+   (`safety/responses.py`). Sage's conversation model never sees the message.
+
+`CRISIS_MODEL_CHECK` sets when the model check runs: `sensitive` (default), `always` or `off`.
 
 ## Background job
 

@@ -109,8 +109,8 @@ sign-in on your own machine; the app refuses to start with it in production.
 
 The full architecture is built and tested: streaming chat, the agent loop, Claude and Gemini
 adapters, conversations, memory, turn logging, background summaries, embeddings. What's
-missing is what makes Sage *Sage*: the crisis screen, the tools, the Age Well source and a
-tuned persona. `/v1/chat` stays off (501) until `CHAT_ENABLED=true` **and** a crisis screen
-is registered. `docs/architecture.md` has the list of what's left.
+missing is what makes Sage *Sage*: the tools, the Age Well source and a tuned persona. The
+crisis screen is built (`safety/`) but its replies need a person's review and the red-team
+evals need to pass before `CHAT_ENABLED=true` for real users. `docs/architecture.md` has the list of what's left.
 
 Not yet verified: calls to live Vertex AI and live Supabase (all tests use fakes).

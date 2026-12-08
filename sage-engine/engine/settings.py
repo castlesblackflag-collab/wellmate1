@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     # registered in safety/__init__.py; the engine refuses to talk without one.
     chat_enabled: bool = False
     max_output_tokens: int = 1500
+    # The crisis screen's model check: "sensitive" runs it when a message contains risk-related
+    # words (the default), "always" on every message, "off" uses the rules alone.
+    crisis_model_check: Literal["off", "sensitive", "always"] = "sensitive"
+    crisis_model_timeout_seconds: float = 4.0
     max_tool_rounds: int = 5  # how many times Sage may call tools before it must answer
     history_messages: int = 30  # recent messages sent to the model each turn
     summary_count: int = 3  # past-session summaries included in context
