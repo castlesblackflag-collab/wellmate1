@@ -366,7 +366,10 @@ def build(raw: Path = RAW, out: Path = WORKING / "library.jsonl") -> dict:
 
 
 def read_library(path: Path) -> Iterator[Chunk]:
-    with path.open(encoding="utf-8") as f:
+    import gzip
+
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 yield Chunk.model_validate_json(line)

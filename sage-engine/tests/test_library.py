@@ -167,6 +167,16 @@ def test_load_retries_then_reports_where_it_stopped():
     assert stuck["loaded"] == 0 and stuck["remaining"] == 2 and "429" in stuck["error"]
 
 
+def test_compressed_library_reads_the_same(tmp_path):
+    import gzip
+
+    out = tmp_path / "lib.jsonl"
+    build(raw=_fixture_raw(tmp_path), out=out)
+    gz = tmp_path / "lib.jsonl.gz"
+    gz.write_bytes(gzip.compress(out.read_bytes()))
+    assert [c.content for c in read_library(gz)] == [c.content for c in read_library(out)]
+
+
 def test_library_lines_are_valid_json(tmp_path):
     out = tmp_path / "lib.jsonl"
     build(raw=_fixture_raw(tmp_path), out=out)

@@ -61,6 +61,11 @@ From `sage-engine/` (or ask Claude Code):
    passages already loaded are skipped before anything is paid for.
 4. `python -m scripts.live_check` then shows the knowledge search function answering.
 
+**Already built:** the finished library is also available as `sage_knowledge_library.jsonl.gz`
+(shared outside git). Put it in `data/working/` and run
+`python -m data.load_library --file data/working/sage_knowledge_library.jsonl.gz`; no raw files
+needed.
+
 ## Adding new material
 
 1. Put the files in `data/raw/<folder>/`.
