@@ -15,6 +15,8 @@ ignore = ["B008"]
 [tool.ruff.lint.per-file-ignores]
 # The live check reports every failure instead of stopping at the first, so it catches broadly.
 "scripts/*" = ["BLE001"]
+# Crisis patterns read more clearly kept whole than wrapped mid-regex.
+"safety/rules.py" = ["E501"]
 # BLE flags bare `except Exception` so swallowed errors get a second look in review.
 # Where we catch broadly on purpose, we log the full error first and say why in a comment.
 

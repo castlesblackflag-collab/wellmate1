@@ -73,6 +73,12 @@ the same as a single region. `MODEL_REGION` switches it; Gemini and embeddings u
 sagev2 watches `sage-engine/supabase/` on `main`. New migrations go live on merge, so nobody
 pastes SQL by hand and the repo stays the record of the schema.
 
+### D18. Crisis screen: rules first, model check second, fixed replies always
+Rules are instant and predictable. The model check covers what rules can't read. Each can
+only raise the level, so a failure anywhere errs toward checking in. Crisis replies and help
+lines are written and reviewed by people, never generated. Help lines are picked from the
+app's timezone, with an international directory as the fallback.
+
 ---
 
 ## Open

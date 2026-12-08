@@ -16,13 +16,13 @@ class ClearScreen(CrisisScreen):
         self.level = level
         self.seen: list[str] = []
 
-    async def screen(self, user_id, text):
+    async def screen(self, user_id, text, context=None):
         self.seen.append(text)
         return ScreenResult(level=self.level, screener="test")
 
 
 class AlwaysCrisis(CrisisScreen):
-    async def screen(self, user_id, text):
+    async def screen(self, user_id, text, context=None):
         return ScreenResult(
             level=RiskLevel.CRISIS,
             screener="test",

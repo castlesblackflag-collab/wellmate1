@@ -44,9 +44,14 @@ def wire(client, *, model=None, store=None, memory=None):
     return sage, store, memory
 
 
-def test_chat_stays_off_when_enabled_but_no_crisis_screen(client_factory):
-    r = client_factory(auth_disabled=True, chat_enabled=True).post("/v1/chat", json={"message": "hi"})
+def test_chat_is_off_until_chat_enabled(client_factory):
+    r = client_factory(auth_disabled=True).post("/v1/chat", json={"message": "hi"})
     assert r.status_code == 501
+
+
+def test_chat_enabled_without_supabase_says_not_configured(client_factory):
+    r = client_factory(auth_disabled=True, chat_enabled=True).post("/v1/chat", json={"message": "hi"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "not_configured"
 
 
 def test_chat_streams_server_sent_events(client_factory):

@@ -101,11 +101,17 @@ class Sage:
             await self.conversations.add_messages(user_id, conversation.id, [ChatMessage(role="user", text=message)])
 
             # Rail 1: the crisis screen sees every message before the model does.
-            screen = await self.screen.screen(user_id, message)
+            screen = await self.screen.screen(user_id, message, client_context)
             safety_level = screen.level.value
             if screen.level == RiskLevel.CRISIS:
-                log.warning("crisis screen fired", extra={"screener": screen.screener, "reasons": screen.reasons})
-                yield StreamEvent(event="safety", data={"level": "crisis", "resources": screen.resources})
+                log.warning(
+                    "crisis screen fired",
+                    extra={"screener": screen.screener, "category": screen.category, "reasons": screen.reasons},
+                )
+                yield StreamEvent(
+                    event="safety",
+                    data={"level": "crisis", "category": screen.category, "resources": screen.resources},
+                )
                 reply = screen.response_text or ""
                 if reply:
                     mark_first_token()

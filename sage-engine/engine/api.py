@@ -73,7 +73,8 @@ async def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
     # Informational: these don't affect readiness, but show at a glance what's switched on.
     status = {
         "chat_enabled": settings.chat_enabled,
-        "crisis_screen_registered": get_crisis_screen() is not None,
+        "crisis_screen_registered": get_crisis_screen(settings) is not None,
+        "crisis_model_check": settings.crisis_model_check,
         "jobs_configured": bool(settings.job_audience and settings.job_invoker_email),
         "model_prices_set": sorted(settings.model_prices),
     }
