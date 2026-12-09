@@ -52,8 +52,9 @@ async def load(
     model_name: str,
     *,
     batch: int = 25,
-    retries: int = 4,
-    pause: float = 2.0,
+    retries: int = 10,
+    pause: float = 5.0,
+    max_wait: float = 60.0,
     progress=print,
 ) -> dict:
     have = await existing_hashes(client)
@@ -70,8 +71,10 @@ async def load(
                 if attempt == retries:
                     progress(f"Stopped after {sent} chunks: {exc}. Re-run to continue where it left off.")
                     return {"loaded": sent, "remaining": len(todo) - sent, "error": str(exc)}
-                wait = pause * (2**attempt)
-                progress(f"  hiccup ({exc}); retrying in {wait:.0f}s")
+                # Google's embedding quota is per minute, so waits grow to a minute and a busy
+                # spell is ridden out (about 8 minutes in all) instead of ending the load.
+                wait = min(max_wait, pause * (2**attempt))
+                progress(f"  hiccup ({str(exc)[:160]}); retrying in {wait:.0f}s")
                 await asyncio.sleep(wait)
         if (start // batch) % 20 == 0 or start + batch >= len(todo):
             progress(f"  {sent}/{len(todo)} loaded")

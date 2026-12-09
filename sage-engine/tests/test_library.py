@@ -182,3 +182,30 @@ def test_library_lines_are_valid_json(tmp_path):
     build(raw=_fixture_raw(tmp_path), out=out)
     for line in out.read_text().splitlines():
         assert json.loads(line)["content"]
+
+
+def test_load_rides_out_a_long_quota_spell(monkeypatch):
+    """Eight failures in a row (a per-minute quota) must not end the load, and waits cap at a minute."""
+
+    class Flaky(FakeEmbedder):
+        def __init__(self):
+            super().__init__(8)
+            self.failures = 8
+
+        async def embed(self, texts, task):
+            if self.failures:
+                self.failures -= 1
+                raise UpstreamError("429 RESOURCE_EXHAUSTED")
+            return await super().embed(texts, task)
+
+    waits = []
+
+    async def fake_sleep(s):
+        waits.append(s)
+
+    import data.load_library as ll
+
+    monkeypatch.setattr(ll.asyncio, "sleep", fake_sleep)
+    result = asyncio.run(load(_chunks(2), FakeSupabase(), Flaky(), "fake", progress=lambda *_: None))
+    assert result["loaded"] == 2 and result["error"] is None
+    assert waits == [5, 10, 20, 40, 60, 60, 60, 60]
