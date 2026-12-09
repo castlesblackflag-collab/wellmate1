@@ -46,11 +46,24 @@ git clone -q --depth 1 -b main "$REPO" "$WORK"
 echo "Deploying commit $(git -C "$WORK" rev-parse --short HEAD)"
 
 step "4/7 Building and deploying (5 to 10 minutes the first time)"
-gcloud run deploy "$SERVICE" --source "$WORK/sage-engine" --region "$REGION" \
+if ! gcloud run deploy "$SERVICE" --source "$WORK/sage-engine" --region "$REGION" \
   --service-account "$ENGINE_SA" \
   --set-env-vars "ENVIRONMENT=production,GCP_PROJECT_ID=${PROJECT},FIREBASE_PROJECT_ID=${PROJECT},SUPABASE_URL=${SUPABASE_URL},MODEL_REGION=us" \
   --set-secrets "SUPABASE_SERVICE_KEY=${SECRET}:latest" \
-  --no-allow-unauthenticated -q
+  --no-allow-unauthenticated -q; then
+  echo
+  echo "== The deploy failed. Here is the end of the most recent build log:"
+  BUILD=$(gcloud builds list --region "$REGION" --limit 1 --format='value(id)' 2>/dev/null || true)
+  [ -z "$BUILD" ] && BUILD=$(gcloud builds list --limit 1 --format='value(id)' 2>/dev/null || true)
+  if [ -n "$BUILD" ]; then
+    { gcloud builds log "$BUILD" --region "$REGION" 2>/dev/null || gcloud builds log "$BUILD" 2>/dev/null; } | grep -v '^\s*$' | tail -60
+  else
+    echo "(Couldn't find the build. Open Cloud Build > History in the console.)"
+  fi
+  echo
+  echo "== Copy everything from '== 4/7' down and send it to Claude."
+  exit 1
+fi
 URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')
 echo "Service URL: $URL"
 # The app signs people in itself (Firebase), so Cloud Run lets requests through.
