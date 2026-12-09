@@ -41,7 +41,8 @@ gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:${NUM
 
 step "3/7 Getting the latest code from main"
 rm -rf "$WORK"
-git clone -q --depth 1 "$REPO" "$WORK"
+git clone -q --depth 1 -b main "$REPO" "$WORK"
+[ -d "$WORK/sage-engine" ] || { echo "STOP: the main branch has no sage-engine folder."; exit 2; }
 echo "Deploying commit $(git -C "$WORK" rev-parse --short HEAD)"
 
 step "4/7 Building and deploying (5 to 10 minutes the first time)"
