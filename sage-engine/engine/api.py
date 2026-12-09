@@ -7,6 +7,7 @@ GET  /v1/conversations           The user's recent conversations.
 GET  /v1/conversations/{id}      One conversation's messages.
 POST /v1/conversations/{id}/close  The user is done; summary is written by the next job run.
 POST /internal/jobs/close-idle   Cloud Scheduler only: summarize and close quiet conversations.
+POST /internal/jobs/load-library Cloud Scheduler only: load the next slice of the knowledge library.
 """
 
 import logging
@@ -188,4 +189,30 @@ async def job_close_idle(
 ) -> dict:
     return await close_idle_conversations(
         conversations=store, memory=memory, model=model, idle_minutes=settings.idle_minutes_before_close
+    )
+
+
+@router.post("/internal/jobs/load-library", include_in_schema=False)
+async def job_load_library(
+    caller: str = Depends(require_job_caller),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    from pathlib import Path
+
+    from engine.db import get_supabase
+    from engine.embeddings import VertexEmbedder
+    from engine.library_job import load_library_slice
+
+    embedder = VertexEmbedder(
+        settings.embedding_model, settings.embedding_dimensions, settings.gcp_project_id, settings.google_model_region
+    )
+    return await load_library_slice(
+        # Relative paths are relative to the sage-engine folder, wherever the process starts.
+        path=Path(settings.library_file)
+        if Path(settings.library_file).is_absolute()
+        else Path(__file__).resolve().parent.parent / settings.library_file,
+        client=get_supabase(),
+        embedder=embedder,
+        model_name=settings.embedding_model,
+        budget_seconds=settings.library_job_seconds,
     )

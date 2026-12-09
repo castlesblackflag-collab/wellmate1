@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     provider_finder_url: str | None = None
 
     # Embeddings for knowledge search (WS3). The vector size must match the database column.
+    # Knowledge library file baked into the deployed image (see engine/library_job.py).
+    library_file: str = "data/working/library.jsonl.gz"
+    # How long each scheduled load-library call may work. Below the Cloud Run request timeout
+    # (600s, set by the deploy script) and the scheduler's attempt deadline.
+    library_job_seconds: float = 480.0
     embedding_model: str = "text-embedding-005"
     embedding_dimensions: int = 768
 
