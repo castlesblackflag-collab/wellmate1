@@ -113,7 +113,7 @@ model calls, plus `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `.env`.
 The easiest route is to ask Claude Code: "set up the sage-engine folder locally and run the
 tests". Behind the scenes that's:
 
-1. Install Python 3.12.
+1. Install Python 3.13.
 2. `pip install -r requirements-dev.txt`
 3. Copy `.env.example` to `.env`, fill in what you have, and set `AUTH_DISABLED=true`.
 4. `pytest` to run the tests, `uvicorn main:app --reload --port 8080` to run the server.
