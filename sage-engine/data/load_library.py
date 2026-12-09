@@ -55,30 +55,52 @@ async def load(
     retries: int = 10,
     pause: float = 5.0,
     max_wait: float = 60.0,
+    deadline: float | None = None,
+    clock=time.monotonic,
     progress=print,
 ) -> dict:
+    """Embeds and stores every chunk not already in the table.
+
+    With a deadline (a time.monotonic() value), it stops cleanly before starting work it can't
+    finish in time and reports what's left, so the job can run in slices."""
     have = await existing_hashes(client)
     todo = [c for c in chunks if content_hash(c.content) not in have]
     progress(f"{len(chunks)} chunks in file, {len(chunks) - len(todo)} already loaded, {len(todo)} to go.")
     sent = 0
+    batch_seconds: list[float] = []
+
+    def result(error: str | None = None, out_of_time: bool = False) -> dict:
+        r = {"loaded": sent, "remaining": len(todo) - sent, "error": error}
+        if deadline is not None:
+            r["out_of_time"] = out_of_time
+            r["avg_batch_seconds"] = round(sum(batch_seconds) / len(batch_seconds), 2) if batch_seconds else None
+        return r
+
     for start in range(0, len(todo), batch):
         group = todo[start : start + batch]
+        if deadline is not None and clock() >= deadline:
+            return result(out_of_time=True)
         for attempt in range(retries + 1):
+            began = clock()
             try:
                 sent += await index_chunks(client, embedder, model_name, group, batch=batch)
+                batch_seconds.append(clock() - began)
                 break
             except UpstreamError as exc:
                 if attempt == retries:
                     progress(f"Stopped after {sent} chunks: {exc}. Re-run to continue where it left off.")
-                    return {"loaded": sent, "remaining": len(todo) - sent, "error": str(exc)}
+                    return result(error=str(exc))
                 # Google's embedding quota is per minute, so waits grow to a minute and a busy
                 # spell is ridden out (about 8 minutes in all) instead of ending the load.
                 wait = min(max_wait, pause * (2**attempt))
+                if deadline is not None and clock() + wait >= deadline:
+                    progress(f"  hiccup ({str(exc)[:160]}); out of time for this slice")
+                    return result(error=str(exc)[:300], out_of_time=True)
                 progress(f"  hiccup ({str(exc)[:160]}); retrying in {wait:.0f}s")
                 await asyncio.sleep(wait)
         if (start // batch) % 20 == 0 or start + batch >= len(todo):
             progress(f"  {sent}/{len(todo)} loaded")
-    return {"loaded": sent, "remaining": 0, "error": None}
+    return result()
 
 
 def main() -> int:

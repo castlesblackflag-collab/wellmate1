@@ -3,6 +3,10 @@
 #
 #   curl -sL https://raw.githubusercontent.com/castlesblackflag-collab/wellmate1/main/sage-engine/deploy/cloud_shell_deploy.sh | bash
 #
+# Optional: pass the library passphrase (`| bash -s <passphrase>`) to bake the knowledge library
+# file into the image. The service then loads it into Supabase by itself, a slice every
+# 10 minutes, with no tab to keep open (engine/library_job.py).
+#
 # Safe to run again: every step checks what already exists. It deploys whatever is on `main`.
 # Chat stays off (CHAT_ENABLED is not set), so this puts the engine online without letting
 # anyone talk to Sage yet. Ends by printing /health and /ready.
@@ -18,6 +22,9 @@ SECRET=SUPABASE_SERVICE_KEY
 SUPABASE_URL=https://ykuqamvykxltiajgjxki.supabase.co
 REPO=https://github.com/castlesblackflag-collab/wellmate1
 WORK="$HOME/sage-deploy"
+LIBRARY_PASS="${1:-}"
+LIBRARY_ENC=https://raw.githubusercontent.com/castlesblackflag-collab/wellmate1/castle/library-transfer/transfer/library.enc
+LIBRARY_SHA=11293fb510f227f914896770def1d49c05fc00d6e887f143b105e960678b8543
 
 step() { echo; echo "== $*"; }
 gcloud config set project "$PROJECT" -q >/dev/null 2>&1
@@ -44,12 +51,21 @@ rm -rf "$WORK"
 git clone -q --depth 1 -b main "$REPO" "$WORK"
 [ -d "$WORK/sage-engine" ] || { echo "STOP: the main branch has no sage-engine folder."; exit 2; }
 echo "Deploying commit $(git -C "$WORK" rev-parse --short HEAD)"
+if [ -n "$LIBRARY_PASS" ]; then
+  mkdir -p "$WORK/sage-engine/data/working"
+  LIB="$WORK/sage-engine/data/working/library.jsonl.gz"
+  curl -sfL "$LIBRARY_ENC" -o /tmp/library.enc
+  openssl enc -d -aes-256-cbc -pbkdf2 -in /tmp/library.enc -out "$LIB" -pass "pass:$LIBRARY_PASS"
+  echo "$LIBRARY_SHA  $LIB" | sha256sum -c - >/dev/null || { echo "STOP: the library file didn't unlock correctly."; exit 2; }
+  echo "Including the knowledge library file."
+fi
 
 step "4/7 Building and deploying (5 to 10 minutes the first time)"
 if ! gcloud run deploy "$SERVICE" --source "$WORK/sage-engine" --region "$REGION" \
   --service-account "$ENGINE_SA" \
   --set-env-vars "ENVIRONMENT=production,GCP_PROJECT_ID=${PROJECT},FIREBASE_PROJECT_ID=${PROJECT},SUPABASE_URL=${SUPABASE_URL},MODEL_REGION=us" \
   --set-secrets "SUPABASE_SERVICE_KEY=${SECRET}:latest" \
+  --timeout 600 --memory 1Gi \
   --no-allow-unauthenticated -q; then
   echo
   echo "== The deploy failed. Here is the end of the most recent build log:"
@@ -85,7 +101,7 @@ gcloud run services update "$SERVICE" --region "$REGION" \
   --update-env-vars "JOB_AUDIENCE=${URL},JOB_INVOKER_EMAIL=${SCHED_SA}" -q >/dev/null
 echo "Done."
 
-step "6/7 Scheduling the idle-conversation job every 15 minutes"
+step "6/7 Scheduling the background jobs"
 JOB_ARGS=(--location "$REGION" --schedule "*/15 * * * *" --time-zone "Etc/UTC"
   --uri "${URL}/internal/jobs/close-idle" --http-method POST
   --oidc-service-account-email "$SCHED_SA" --oidc-token-audience "$URL" -q)
@@ -95,6 +111,18 @@ else
   gcloud scheduler jobs create http sage-close-idle "${JOB_ARGS[@]}" >/dev/null
 fi
 echo "Done."
+
+# Loads the knowledge library a slice at a time; returns "complete" quickly once it's all in.
+LIB_ARGS=(--location "$REGION" --schedule "*/10 * * * *" --time-zone "Etc/UTC"
+  --uri "${URL}/internal/jobs/load-library" --http-method POST --attempt-deadline 600s
+  --oidc-service-account-email "$SCHED_SA" --oidc-token-audience "$URL" -q)
+if gcloud scheduler jobs describe sage-load-library --location "$REGION" >/dev/null 2>&1; then
+  gcloud scheduler jobs update http sage-load-library "${LIB_ARGS[@]}" >/dev/null
+else
+  gcloud scheduler jobs create http sage-load-library "${LIB_ARGS[@]}" >/dev/null
+fi
+gcloud scheduler jobs run sage-load-library --location "$REGION" -q >/dev/null 2>&1 || true
+echo "Library loading job scheduled every 10 minutes (first run started now)."
 
 step "7/7 Checking the engine"
 if [ "$PUBLIC" = yes ]; then CURL=(curl -s --max-time 30); else

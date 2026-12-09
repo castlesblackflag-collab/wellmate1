@@ -75,3 +75,19 @@ needed.
 3. Build, check the report, load. Only new passages are embedded.
 
 Rule of thumb: if we can't say who wrote it, Sage shouldn't quote it.
+
+
+## Loading in production (December 2026)
+
+Loading from Cloud Shell was too slow for a browser session (about 25 passages every couple of
+minutes, cause not yet diagnosed). So the deployed service loads the library itself:
+
+- `deploy/cloud_shell_deploy.sh <passphrase>` bakes the encrypted library file into the image.
+- Cloud Scheduler job `sage-load-library` calls `POST /internal/jobs/load-library` every
+  10 minutes. Each call works for up to 8 minutes (`LIBRARY_JOB_SECONDS`), skips passages
+  already loaded, and returns `in_progress` with `avg_batch_seconds`, or `complete`.
+- `/ready` shows `knowledge_passages`, so progress is visible without opening Supabase.
+- Cloud Run logs for `sage-engine` show each slice ("load_library_slice finished") and any
+  hiccups, which is where to look if it stays slow.
+
+Once it reports `complete`, the scheduler job can be deleted or left; it costs one count query.

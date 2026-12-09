@@ -9,7 +9,10 @@ venv/
 __pycache__/
 tests/
 evals/
-data/
+# data/: the loader code and the built library file ship; raw sources don't.
+data/raw/
+data/working/*
+!data/working/library.jsonl.gz
 docs/
 supabase/
 *.md
