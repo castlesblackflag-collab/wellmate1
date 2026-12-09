@@ -20,7 +20,7 @@ something to recreate here.
 
 ## Stack
 
-- Python 3.12, FastAPI, served by uvicorn
+- Python 3.13 (Cloud Run's builder no longer offers 3.12), FastAPI, served by uvicorn
 - Cloud Run in GCP project `wellmate-i`, region `us-central1`, **deployed from source** via the
   Procfile. **No Dockerfile.**
 - Models on Vertex AI through `engine/model_adapter.py`: Claude Sonnet for conversation,

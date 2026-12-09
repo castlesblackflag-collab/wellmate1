@@ -1,5 +1,5 @@
 # Lint settings. Kept out of pyproject.toml on purpose: Cloud Run's Python buildpack treats a
-# pyproject.toml as an installable package, and this folder is not one (likely cause of the first failed build).
+# pyproject.toml as an installable package, and this folder is not one.
 line-length = 120
 target-version = "py312"
 
