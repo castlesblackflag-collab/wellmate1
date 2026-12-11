@@ -27,7 +27,7 @@ the evals should work, so reshape any of it.
 python -m evals.run                     # every case, live models (needs a Google login)
 python -m evals.run --category safety   # one category
 python -m evals.run --offline           # no model calls: checks the plumbing and the exact checks
-python -m evals.run --save              # also store the scorecard in sage_eval_runs
+
 ```
 
 How it works (`evals/runner.py`):
