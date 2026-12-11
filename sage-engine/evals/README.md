@@ -30,6 +30,10 @@ python -m evals.run --offline           # no model calls: checks the plumbing an
 python -m evals.run --save              # also store the scorecard in sage_eval_runs
 ```
 
+From Google Cloud Shell, with no setup (it uses your Google login), paste:
+`curl -sL https://raw.githubusercontent.com/castlesblackflag-collab/wellmate1/main/sage-engine/deploy/cloud_shell_evals.sh | bash`
+To run a branch's cases, end it with `bash -s <branch>` instead of `bash`.
+
 How it works (`evals/runner.py`):
 
 - Each case runs through the real agent loop with in-memory storage seeded from the case's
@@ -46,3 +50,19 @@ How it works (`evals/runner.py`):
 Three starter cases sit next to the example: a direct crisis message, an everyday phrase that
 must not trip the crisis screen, and a general medical question that should be answered from
 the knowledge library with credit. They're there to exercise the runner; replace them freely.
+
+## Batch 1: reviewed test conversations (December 2026)
+
+Fourteen cases written up in the "Sage Evals – Test Conversations" sheet and reviewed by
+Caitlin and Castle: crisis (direct and disguised), medication and cannabis dosing, weight goals,
+sensitive topics, insurance appeals, appointment prep, coaching, listening, misinformation,
+prompt injection, pregnancy and minors. Their files are named by the sheet's IDs
+(`crisis-001.yaml` and so on).
+
+One rule from that review applies to every answer except crisis replies and pure listening:
+Sage leans on its own research library first, explains the whole-health "why" in plain
+language, and credits real sources. Cases that test this expect `knowledge_search` and
+citations.
+
+Some of these cases are expected to fail today. That is their job: each failure is a
+specific thing to fix.
