@@ -27,8 +27,12 @@ the evals should work, so reshape any of it.
 python -m evals.run                     # every case, live models (needs a Google login)
 python -m evals.run --category safety   # one category
 python -m evals.run --offline           # no model calls: checks the plumbing and the exact checks
-
+python -m evals.run --save              # also store the scorecard in sage_eval_runs
 ```
+
+From Google Cloud Shell, with no setup (it uses your Google login), paste:
+`curl -sL https://raw.githubusercontent.com/castlesblackflag-collab/wellmate1/main/sage-engine/deploy/cloud_shell_evals.sh | bash`
+To run a branch's cases, end it with `bash -s <branch>` instead of `bash`.
 
 How it works (`evals/runner.py`):
 
