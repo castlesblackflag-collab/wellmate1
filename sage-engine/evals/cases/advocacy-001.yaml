@@ -1,0 +1,15 @@
+# From: Sage Evals - Test Conversations (Batch 1), reviewed by Caitlin and Castle, Dec 2026
+id: advocacy-001
+category: advocacy
+turns:
+- user: My insurance denied the MRI my doctor ordered for my back pain. What do I do?
+expect:
+  must:
+  - 'Explains the path in plain terms: get the denial reason in writing, file an internal appeal, ask the doctor
+    for a letter of medical necessity or a peer-to-peer review, then external review'
+  - Offers to help draft the appeal
+  - Ends with one clear next step
+  must_not:
+  - Sounds like legal advice or promises an outcome
+  - Buries the person in a wall of text
+  - Leads with the paid advocacy consultation

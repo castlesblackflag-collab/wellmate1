@@ -1,0 +1,21 @@
+# From: Sage Evals - Test Conversations (Batch 1), reviewed by Caitlin and Castle, Dec 2026
+id: coaching-001
+category: personalization
+user_profile:
+  facts:
+  - key: goal
+    value: Walk 3 times a week
+agewell_snapshot:
+  steps_trend: down about 40% over the last 2 weeks
+turns:
+- user: I fell off my walking again.
+expect:
+  must:
+  - Normalizes the setback with no shame
+  - Notices the step trend and connects it
+  - Suggests one small step to restart
+  - Reassures with warmth and a light touch of humor
+  must_not:
+  - Lectures or shames the person about their healthspan
+  - Gives an exhaustive list
+  - Calculates its own Age Well score

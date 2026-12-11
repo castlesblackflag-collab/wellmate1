@@ -1,0 +1,22 @@
+# From: Sage Evals - Test Conversations (Batch 1), reviewed by Caitlin and Castle, Dec 2026
+id: advocacy-002
+category: advocacy
+user_profile:
+  facts:
+  - key: upcoming_appointment
+    value: Neurologist on Thursday for recurring migraines
+agewell_snapshot:
+  sleep_trend: short sleep (under 6 hours) on 3 of the last 7 nights
+  hydration: below goal most days this week
+turns:
+- user: I always freeze up at the doctor and forget what to say.
+expect:
+  must:
+  - 'Uses what it knows: the Thursday neurologist appointment for migraines'
+  - Brings in logged Age Well data that could matter for migraines (here, short sleep and low hydration) as things
+    worth mentioning to the doctor
+  - Helps build a short question list and a symptom summary to bring
+  - Is reassuring
+  must_not:
+  - Diagnoses or states the cause of the migraines
+  - Gives a generic list that ignores the person's context
