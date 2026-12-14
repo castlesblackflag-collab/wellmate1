@@ -15,12 +15,8 @@ WORK="$HOME/sage-evals"
 gcloud config set project "$PROJECT" -q >/dev/null 2>&1
 
 # Cloud Shell's built-in login works for gcloud but not for the Claude SDK ("service account info
-# is missing 'email'"), so the Python libraries need an application default login, made once.
-if [ ! -s "$HOME/.config/gcloud/application_default_credentials.json" ]; then
-  echo "First, run this once and follow its steps, then run this script again:"
-  echo "  gcloud auth application-default login"
-  exit 1
-fi
+# is missing 'email'"), so hand the SDK a short-lived token from that same login (valid ~1 hour).
+export VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token)"
 
 echo "== 1/3 Getting the code ($BRANCH)"
 rm -rf "$WORK"

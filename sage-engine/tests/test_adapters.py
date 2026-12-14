@@ -185,3 +185,19 @@ def test_fake_embedder_is_stable():
     e = FakeEmbedder(8)
     a, b = asyncio.run(e.embed(["same", "same"], "query"))
     assert a == b and len(a) == 8
+
+
+def test_claude_client_uses_vertex_access_token_only_when_set(monkeypatch):
+    from engine.settings import get_settings
+
+    monkeypatch.delenv("VERTEX_ACCESS_TOKEN", raising=False)
+    get_settings.cache_clear()
+    assert ClaudeVertexAdapter("m", "us", "proj").client.access_token is None
+
+    monkeypatch.setenv("VERTEX_ACCESS_TOKEN", "token-from-cloud-shell")
+    get_settings.cache_clear()
+    try:
+        assert ClaudeVertexAdapter("m", "us", "proj").client.access_token == "token-from-cloud-shell"
+    finally:
+        monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
+        get_settings.cache_clear()
