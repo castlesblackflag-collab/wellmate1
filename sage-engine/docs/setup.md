@@ -12,8 +12,8 @@ The checklist of accounts and keys is in `config/secrets-inventory.md`.
 **Turn on the APIs.** APIs & Services > Library, then enable:
 Vertex AI API, Cloud Run Admin API, Cloud Build API, Secret Manager API.
 
-**Model access.** Vertex AI > Model Garden > search "Claude" > open Claude Sonnet and Claude
-Haiku > Enable. Note the exact model IDs shown (they include a version suffix) and the
+**Model access.** The language layer is Gemini (decision D22). Vertex AI > Model Garden >
+search "Gemini" > open the chat and background models chosen for the bake-off > Enable. Note the exact model IDs shown (they include a version suffix) and the
 regions offered; those go into `CHAT_MODEL`, `BACKGROUND_MODEL` and `MODEL_REGION`. Check
 Gemini Flash shows as available too, for the bake-off.
 
@@ -94,7 +94,7 @@ what's still missing.
 
 Fill `MODEL_PRICES` on the Cloud Run service with per-million-token prices from the Vertex AI
 pricing page, for example
-`{"claude-sonnet-5-5": {"input": 0, "output": 0, "cache_read": 0}}` with the real numbers.
+`{"<gemini model id>": {"input": 0, "output": 0, "cache_read": 0}}` with the real numbers.
 Use the exact model IDs set in `CHAT_MODEL` and `BACKGROUND_MODEL`.
 
 ## 6. Live check

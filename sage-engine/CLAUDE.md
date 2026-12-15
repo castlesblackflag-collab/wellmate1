@@ -8,11 +8,17 @@ Read at the start of every Claude Code session in this repo. Castle and Caitlin 
 here, each with their own Claude Code session, so this file is how both sessions stay on the
 same page. Either of us can update it. If something here turns out to be wrong, fix it here first.
 
+**Shared terms: read `docs/layers-and-terms.md`.** In short: *the brain* is everything The
+Wellmate builds (knowledge library, memory, rules, persona, tools, the turn loop); *the
+language layer* is Gemini on Vertex AI, which reads and writes language and is swappable.
+Never call Gemini (or any model) "the brain", and never say we "train" Sage.
+
 ## What this is
 
 The engine behind **Sage**, The Wellmate's conversational health guide. It replaces the old
-Dialogflow CX / Playbooks agent. A hosted model does the talking; everything around it
-(context, tools, memory, retrieval, safety, logging) is our own Python in this repo.
+Dialogflow CX / Playbooks agent. The brain (knowledge, memory, rules, persona, tools, context
+and the turn loop) is our own code and data in this repo. Gemini on Vertex AI is the language
+layer that reads each message and writes the reply.
 
 The goal is a thoughtful, personal, free-thinking guide, not a routed bot. Dialogflow-era
 structures (hub-and-spoke playbooks, routing rules, duplicated instruction blocks) are not
@@ -23,9 +29,12 @@ something to recreate here.
 - Python 3.13 (Cloud Run's builder no longer offers 3.12), FastAPI, served by uvicorn
 - Cloud Run in GCP project `wellmate-i`, region `us-central1`, **deployed from source** via the
   Procfile. **No Dockerfile.**
-- Models on Vertex AI through `engine/model_adapter.py`: Claude Sonnet for conversation,
-  Claude Haiku for background jobs, Gemini Flash kept available for comparison. Model access
-  uses the Cloud Run service account, not API keys.
+- Language layer: **Gemini on Vertex AI** (decision D22), through `engine/model_adapter.py`,
+  so it sits under the same Google BAA as the rest of the platform. A chat model talks to
+  people; a lighter background model does summaries, the crisis model check and eval judging.
+  Access uses the Cloud Run service account, not API keys. **Switch-over pending:** the code
+  default is still Claude until the exact Gemini model IDs are confirmed in Model Garden
+  (see D22). The Claude adapter stays in the code but is not to be used for real users.
 - Supabase (Postgres + pgvector). Tables are prefixed `sage_`; schema in `supabase/migrations/`.
 - Users are identified by their **Firebase Auth uid** (same key the app uses everywhere).
 
@@ -107,7 +116,7 @@ sign-in on your own machine; the app refuses to start with it in production.
 
 ## Status
 
-The full architecture is built and tested: streaming chat, the agent loop, Claude and Gemini
+The full architecture is built and tested: streaming chat, the turn loop, Gemini (and Claude)
 adapters, conversations, memory, turn logging, background summaries, embeddings. What's
 still missing: the web search, goals and Age Well tools, the Age Well source and a tuned
 persona. Sage is deployed on Cloud Run (9 Dec 2026). The knowledge library loads itself in the
@@ -117,4 +126,5 @@ search, Provider Finder. The
 crisis screen is built (`safety/`) but its replies need a person's review and the red-team
 evals need to pass before `CHAT_ENABLED=true` for real users. `docs/architecture.md` has the list of what's left.
 
-Not yet verified: calls to live Vertex AI and live Supabase (all tests use fakes).
+Verified live (9 Dec 2026): the deployed engine reaches Supabase and passes `/ready`. Not yet
+verified live: Gemini replies through the engine, and the crisis model check on Gemini.

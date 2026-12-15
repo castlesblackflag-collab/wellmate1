@@ -2,9 +2,12 @@
 
 ## The idea in one paragraph
 
+Shared words for all of this are in `layers-and-terms.md`: the brain is ours, Gemini is
+the language layer.
+
 Sage is one agent, not a set of routed bots. Each turn, the engine gathers what Sage should
 know about this person (profile, recent sessions, Age Well trends, goals), hands it to the
-model along with Sage's persona and a toolbox, and lets the model decide what to do: answer,
+language layer (Gemini) along with Sage's persona and a toolbox, and lets the model decide what to do: answer,
 look something up, check the user's data, or just listen. The engine's job is to give Sage
 good context and good tools, keep three firm safety rails in place, and record everything so
 we can measure and improve it.
@@ -39,7 +42,7 @@ flowchart TD
 | Wiring (which parts get used) | `engine/container.py` | Built |
 | Agent loop | `engine/agent.py` | Built and tested with a scripted model |
 | Context for each turn | `engine/context.py`, `engine/persona.py` | Built; Age Well source is a placeholder |
-| Claude and Gemini adapters | `engine/model_adapter.py` | Built and tested against the SDKs' shapes; not yet run against live Vertex AI |
+| Gemini adapter (language layer; Claude adapter kept for comparison) | `engine/model_adapter.py` | Built and tested against the SDKs' shapes; not yet run against live Vertex AI |
 | Embeddings | `engine/embeddings.py` | Built; used once knowledge search exists |
 | Conversations + messages | `engine/conversations.py` | Built (Supabase and in-memory) |
 | Memory (profile, summaries) | `memory/` | Built (Supabase and in-memory) |
