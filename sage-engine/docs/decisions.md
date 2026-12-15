@@ -92,14 +92,31 @@ Wellmate. Forum replies, AI-generated answers and anything of unknown origin sta
 the reason recorded in `data/library.py`. The library is checked first; PubMed covers research
 questions, gaps and anything time-sensitive.
 
+### D22. Gemini on Vertex AI is the language layer (Dec 2026)
+Supersedes D3 and the Claude part of D16. Gemini runs inside our Google Cloud account, so the
+language layer sits under the same Google Business Associate Agreement as the rest of the
+platform. Claude on Vertex was the starting point but is no longer the plan; its adapter stays
+in the code only as a fallback for comparison, not for real users. The bake-off now compares
+Gemini models (a stronger chat model, a lighter background model) on our evals.
+Switch-over: confirm the exact Gemini model IDs in Vertex AI Model Garden, then set
+`chat_provider`, `chat_model`, `background_provider` and `background_model` in
+`engine/settings.py`, re-run the evals and redeploy. Chat is off, so nobody is on Claude.
+Whether the BAA is signed and covers the chosen models is still to confirm.
+
+### D23. Shared terms: "the brain" is ours, Gemini is "the language layer" (Dec 2026)
+An AI summary called the rented model "the brain", which is the opposite of how we think
+about Sage. `docs/layers-and-terms.md` fixes the words, the layer map and the folder each
+layer lives in, for people and every AI assistant working in the repo. Root `AGENTS.md` and
+`GEMINI.md` point there.
+
 ---
 
 ## Open
 
-- Final model choice (after the bake-off)
+- Which Gemini models (chat and background), after the bake-off
 - Web search provider
 - Embedding model (sets the vector size, currently 768)
 - Field-level encryption for sensitive profile facts
 - Conversation retention period and consent wording
-- BAA coverage for the chosen model on Vertex AI
+- Signed Google BAA, and confirmation it covers the chosen Gemini models
 - Whether the cleaned corpus fully replaces the Firestore copy

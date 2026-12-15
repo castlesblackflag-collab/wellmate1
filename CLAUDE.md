@@ -1,5 +1,8 @@
 # Wellmate Practitioner Finder
 
+> This file covers the Provider Finder service in `app/`. For Sage, see `sage-engine/CLAUDE.md`
+> and the shared terms in `sage-engine/docs/layers-and-terms.md` (also linked from `AGENTS.md`).
+
 ## Project Overview
 Cloud Run backend service that powers the Wellmate Practitioner Finder Playbook.
 Exposes a single `POST /search_practitioners` endpoint designed for Google
