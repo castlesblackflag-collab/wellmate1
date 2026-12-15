@@ -16,7 +16,12 @@ gcloud config set project "$PROJECT" -q >/dev/null 2>&1
 
 # Cloud Shell's built-in login works for gcloud but not for the Claude SDK ("service account info
 # is missing 'email'"), so hand the SDK a short-lived token from that same login (valid ~1 hour).
-export VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+if ! VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token 2>/dev/null)" || [ -z "$VERTEX_ACCESS_TOKEN" ]; then
+  echo "Cloud Shell is not logged in to Google right now. Restart Cloud Shell (the three-dot menu, then"
+  echo "Restart) or run: gcloud auth login   ... then run this line again."
+  exit 1
+fi
+export VERTEX_ACCESS_TOKEN
 
 echo "== 1/3 Getting the code ($BRANCH)"
 rm -rf "$WORK"

@@ -11,7 +11,12 @@ WORK="$HOME/sage-gemini-check"
 gcloud config set project "$PROJECT" -q >/dev/null 2>&1
 export GCP_PROJECT_ID=$PROJECT
 # Cloud Shell's built-in login fails in Google's Python SDKs, so pass a short-lived token (~1 hour).
-export VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+if ! VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token 2>/dev/null)" || [ -z "$VERTEX_ACCESS_TOKEN" ]; then
+  echo "Cloud Shell is not logged in to Google right now. Restart Cloud Shell (the three-dot menu, then"
+  echo "Restart) or run: gcloud auth login   ... then run this line again."
+  exit 1
+fi
+export VERTEX_ACCESS_TOKEN
 
 echo "== 1/3 Getting the code ($BRANCH)"
 rm -rf "$WORK"
