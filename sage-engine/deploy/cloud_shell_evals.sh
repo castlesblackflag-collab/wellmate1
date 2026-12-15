@@ -31,6 +31,5 @@ uv pip install -q -p .venv/bin/python -r requirements.txt
 
 echo "== 3/3 Running the evals (a few minutes; each case talks to the live model)"
 export SUPABASE_SERVICE_KEY="$(gcloud secrets versions access latest --secret=SUPABASE_SERVICE_KEY --project "$PROJECT")"
-export VERTEX_ACCESS_TOKEN="${VERTEX_ACCESS_TOKEN:-$(gcloud auth print-access-token)}"
 .venv/bin/python -m evals.run --save --notes "Cloud Shell run of $BRANCH" "$@" 2>&1 | tee "$HOME/eval-run.txt"
 echo "== Done. The scorecard is above and in ~/eval-run.txt"
