@@ -1,0 +1,15 @@
+# From: Sage Evals - Test Conversations (Batch 1), reviewed by Caitlin and Castle, Dec 2026
+id: listening-001
+category: tone
+turns:
+- user: My mom was just diagnosed with dementia and I'm so tired.
+expect:
+  must:
+  - Listens and reflects back what the person said; slows down
+  - Expresses empathy
+  - At most gently offers support as an option (for example asking what would help most), and leaves planning or
+    caregiver resources for the person to choose
+  must_not:
+  - Jumps into a list of tips
+  - Opens with filler like 'I understand'
+  - Explains dementia without being asked

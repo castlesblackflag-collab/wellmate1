@@ -266,8 +266,9 @@ async def judge(case: Case, t: Transcript, model: ModelAdapter) -> list[Check]:
     async for event in model.stream(
         system=JUDGE_SYSTEM,
         messages=[ChatMessage(role="user", text=judge_prompt(case, t))],
+        # No temperature: the anthropic SDK 2.x (allowed by requirements.txt) no longer accepts it,
+        # and passing it made every live judge call fail with a TypeError.
         max_tokens=1200,
-        temperature=0.0,
     ):
         if isinstance(event, TextDelta):
             text.append(event.text)
