@@ -84,6 +84,24 @@ def to_claude_messages(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
 _CLAUDE_STOP = {"end_turn": "end_turn", "tool_use": "tool_use", "max_tokens": "max_tokens", "refusal": "refusal"}
 
 
+def vertex_credentials() -> Any:
+    """Google credentials for the google-genai SDK (Gemini and embeddings).
+
+    None, so the SDK finds credentials itself (the service account on Cloud Run), unless
+    VERTEX_ACCESS_TOKEN is set. Only the Cloud Shell scripts set it: Cloud Shell's built-in login
+    fails in these SDKs ("service account info is missing 'email'"), so they pass a short-lived
+    token from gcloud instead.
+    """
+    from engine.settings import get_settings
+
+    token = get_settings().vertex_access_token
+    if not token:
+        return None
+    from google.oauth2.credentials import Credentials
+
+    return Credentials(token=token)
+
+
 class ClaudeVertexAdapter(ModelAdapter):
     provider = "claude"
 
@@ -200,7 +218,9 @@ class GeminiVertexAdapter(ModelAdapter):
         if self._client is None:
             from google import genai
 
-            self._client = genai.Client(vertexai=True, project=self.project, location=self.region)
+            self._client = genai.Client(
+                vertexai=True, project=self.project, location=self.region, credentials=vertex_credentials()
+            )
         return self._client
 
     async def stream(

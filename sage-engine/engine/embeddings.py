@@ -33,7 +33,11 @@ class VertexEmbedder(Embedder):
         if self._client is None:
             from google import genai
 
-            self._client = genai.Client(vertexai=True, project=self.project, location=self.region)
+            from engine.model_adapter import vertex_credentials
+
+            self._client = genai.Client(
+                vertexai=True, project=self.project, location=self.region, credentials=vertex_credentials()
+            )
         return self._client
 
     async def embed(self, texts: Sequence[str], task: Task) -> list[list[float]]:

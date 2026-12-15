@@ -201,3 +201,20 @@ def test_claude_client_uses_vertex_access_token_only_when_set(monkeypatch):
     finally:
         monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
         get_settings.cache_clear()
+
+
+def test_gemini_credentials_come_from_vertex_access_token_only_when_set(monkeypatch):
+    from engine.model_adapter import vertex_credentials
+    from engine.settings import get_settings
+
+    monkeypatch.delenv("VERTEX_ACCESS_TOKEN", raising=False)
+    get_settings.cache_clear()
+    assert vertex_credentials() is None
+
+    monkeypatch.setenv("VERTEX_ACCESS_TOKEN", "token-from-cloud-shell")
+    get_settings.cache_clear()
+    try:
+        assert vertex_credentials().token == "token-from-cloud-shell"
+    finally:
+        monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
+        get_settings.cache_clear()

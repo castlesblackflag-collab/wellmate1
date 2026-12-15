@@ -10,6 +10,8 @@ REPO=https://github.com/castlesblackflag-collab/wellmate1
 WORK="$HOME/sage-gemini-check"
 gcloud config set project "$PROJECT" -q >/dev/null 2>&1
 export GCP_PROJECT_ID=$PROJECT
+# Cloud Shell's built-in login fails in Google's Python SDKs, so pass a short-lived token (~1 hour).
+export VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token)"
 
 echo "== 1/3 Getting the code ($BRANCH)"
 rm -rf "$WORK"
