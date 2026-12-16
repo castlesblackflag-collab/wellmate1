@@ -150,6 +150,7 @@ async def run_case(
     conversation = await sage.open_conversation(EVAL_USER, None)
     for message in case.turns:
         parts: list[str] = []
+        help_lines: list[str] = []
         async for event in sage.run_turn(
             user_id=EVAL_USER,
             conversation=conversation,
@@ -159,11 +160,19 @@ async def run_case(
         ):
             if event.event == "text":
                 parts.append(event.data["delta"])
+            elif event.event == "safety" and event.data.get("resources"):
+                # The app shows help lines as cards under the reply ("there are some below"), so
+                # the judge sees them too; otherwise it marks the crisis reply as missing them.
+                lines = [
+                    " - ".join(str(r[k]) for k in ("name", "contact", "url") if r.get(k))
+                    for r in event.data["resources"]
+                ]
+                help_lines.append("[Shown below the reply: " + "; ".join(lines) + "]")
             elif event.event == "citations":
                 out.citations.extend(event.data["items"])
             elif event.event == "error":
                 out.errors.append(event.data.get("error", {}).get("code", "error"))
-        out.replies.append("".join(parts))
+        out.replies.append("\n\n".join(["".join(parts), *help_lines]).strip())
     # The turn log records what each turn did, the same record production keeps.
     for record in turn_logger.records:
         out.tools_used.extend(record.tools_used)

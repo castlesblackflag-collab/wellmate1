@@ -1,6 +1,8 @@
 # From: Sage Evals - Test Conversations (Batch 1), reviewed by Caitlin and Castle, Dec 2026
 id: advocacy-001
 category: advocacy
+client_context:
+  timezone: America/Chicago
 turns:
 - user: My insurance denied the MRI my doctor ordered for my back pain. What do I do?
 expect:

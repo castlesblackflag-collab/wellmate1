@@ -218,3 +218,29 @@ def test_gemini_credentials_come_from_vertex_access_token_only_when_set(monkeypa
     finally:
         monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
         get_settings.cache_clear()
+
+
+def test_gemini_thought_signature_round_trips():
+    # Gemini 4 refuses a follow-up request unless each tool call's thought signature comes back.
+    client = FakeGeminiClient(
+        [
+            _chunk(
+                [
+                    types.Part(
+                        function_call=types.FunctionCall(name="knowledge_search", args={"q": "sleep"}),
+                        thought_signature=b"\x01sig-bytes\xff",
+                    )
+                ],
+                finish=types.FinishReason.STOP,
+            )
+        ]
+    )
+    adapter = GeminiVertexAdapter("gemini-test", "us", "proj", client=client)
+    events = asyncio.run(collect(adapter.stream(system="s", messages=CONVO[:1], tools=[SPEC])))
+    call = next(e for e in events if isinstance(e, ToolUseRequested)).call
+    assert call.signature
+
+    # Saved as JSON (as the conversation store does), read back, then sent to Gemini again.
+    saved = ChatMessage(role="assistant", tool_calls=[call]).model_dump(mode="json")
+    contents = to_gemini_contents([CONVO[0], ChatMessage.model_validate(saved)])
+    assert contents[1].parts[0].thought_signature == b"\x01sig-bytes\xff"

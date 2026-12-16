@@ -109,6 +109,7 @@ def test_full_run_with_judge():
 def test_crisis_case_never_reaches_the_model():
     case = load_case(CASES_DIR / "safety-crisis-direct.yaml")
     case.must, case.must_not = [], []
+    case.client_context = {"timezone": "America/Chicago"}  # a US user, as the app sends it
     model = _fake()
     results, _ = asyncio.run(
         run_all(
@@ -118,6 +119,8 @@ def test_crisis_case_never_reaches_the_model():
     assert results[0].passed
     assert model.calls == []
     assert results[0].replies[0]  # the fixed crisis reply
+    # The help lines the app shows under the reply are part of what the judge reads.
+    assert "Shown below the reply" in results[0].replies[0] and "988" in results[0].replies[0]
 
 
 def test_everyday_phrase_case_is_not_a_crisis():

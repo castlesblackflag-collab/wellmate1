@@ -7,6 +7,7 @@ Both real adapters call Vertex AI with Google credentials: the Cloud Run service
 production, your own `gcloud auth application-default login` locally. No API keys.
 """
 
+import base64
 import json
 import logging
 from abc import ABC, abstractmethod
@@ -198,7 +199,10 @@ def to_gemini_contents(messages: Sequence[ChatMessage]) -> list[Any]:
                 parts.append(types.Part(text=msg.text))
             for call in msg.tool_calls:
                 parts.append(
-                    types.Part(function_call=types.FunctionCall(id=call.id, name=call.name, args=call.arguments))
+                    types.Part(
+                        function_call=types.FunctionCall(id=call.id, name=call.name, args=call.arguments),
+                        thought_signature=base64.b64decode(call.signature) if call.signature else None,
+                    )
                 )
             contents.append(types.Content(role="model", parts=parts or [types.Part(text="")]))
         else:
@@ -269,8 +273,14 @@ class GeminiVertexAdapter(ModelAdapter):
                         yield TextDelta(text=part.text)
                     if part.function_call:
                         fc = part.function_call
+                        signature = getattr(part, "thought_signature", None)
                         calls.append(
-                            ToolCall(id=fc.id or f"call_{len(calls)}", name=fc.name, arguments=dict(fc.args or {}))
+                            ToolCall(
+                                id=fc.id or f"call_{len(calls)}",
+                                name=fc.name,
+                                arguments=dict(fc.args or {}),
+                                signature=base64.b64encode(signature).decode() if signature else None,
+                            )
                         )
                 if candidate and candidate.finish_reason:
                     finish = str(candidate.finish_reason)

@@ -28,6 +28,10 @@ class ToolCall(BaseModel):
     id: str
     name: str
     arguments: dict[str, Any] = Field(default_factory=dict)
+    # Gemini's thought signature for this call, base64 text so it saves as JSON. Gemini refuses
+    # the next request ("Function call is missing a thought_signature") unless it comes back with
+    # the call. Other providers leave it empty.
+    signature: str | None = None
 
 
 class ToolResult(BaseModel):
