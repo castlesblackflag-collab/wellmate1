@@ -30,5 +30,5 @@ uv venv -q -p 3.13 .venv
 uv pip install -q -p .venv/bin/python -r requirements.txt
 
 echo "== 3/3 Asking each Gemini model for one word"
-.venv/bin/python -m scripts.gemini_check 2>&1 | tee "$HOME/gemini-check.txt" || true
+.venv/bin/python -u -m scripts.gemini_check 2>&1 | tee "$HOME/gemini-check.txt" || true
 echo "== Done. Results are above and in ~/gemini-check.txt"
