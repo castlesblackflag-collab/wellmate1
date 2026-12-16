@@ -34,7 +34,7 @@ async def try_one(model: str, location: str, project: str, timeout: float) -> tu
             nonlocal text
             async for event in adapter.stream(
                 system="You are a connection test.",
-                messages=[ChatMessage(role="user", content="Reply with the single word: ready")],
+                messages=[ChatMessage(role="user", text="Reply with the single word: ready")],
                 max_tokens=200,
             ):
                 if isinstance(event, TextDelta):
