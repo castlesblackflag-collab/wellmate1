@@ -51,7 +51,10 @@ class Settings(BaseSettings):
     chat_provider: Literal["claude", "gemini", "fake"] = "gemini"
     chat_model: str = "gemini-4-neon"
     background_provider: Literal["claude", "gemini", "fake"] = "gemini"
-    background_model: str = "gemini-4-hydrogen"
+    # Background: gemini-3.5-flash-lite. The crisis model check must answer within 4s; in the US
+    # region gemini-4-hydrogen took 12-22s (any thinking level), Flash Lite 1.2-2.3s, and both
+    # judged the test messages the same (scripts/gemini_check.py --crisis, 17 Dec 2026).
+    background_model: str = "gemini-3.5-flash-lite"
     # Gemini 4 thinks before answering, and the thinking counts toward its output limit. Without
     # room for it, replies were cut off mid-sentence and the 120-token crisis model check failed
     # every time (eval run, 16 Dec 2026). The headroom is added on top of each caller's limit, so

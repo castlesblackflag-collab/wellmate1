@@ -117,7 +117,7 @@ def test_language_layer_defaults_are_gemini_in_the_us(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     s = Settings(_env_file=None)
     assert (s.chat_provider, s.chat_model) == ("gemini", "gemini-4-neon")
-    assert (s.background_provider, s.background_model) == ("gemini", "gemini-4-hydrogen")
+    assert (s.background_provider, s.background_model) == ("gemini", "gemini-3.5-flash-lite")
     # Gemini goes to the US multi-region; Claude keeps its own setting; embeddings stay put.
     assert s.region_for("gemini") == "us"
     assert s.region_for("claude") == s.model_region

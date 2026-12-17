@@ -102,7 +102,8 @@ Switch-over: confirm the exact Gemini model IDs in Vertex AI Model Garden, then 
 `chat_provider`, `chat_model`, `background_provider` and `background_model` in
 `engine/settings.py`, re-run the evals and redeploy. Chat is off, so nobody is on Claude.
 Whether the BAA is signed and covers the chosen models is still to confirm.
-Done in code, 16 Dec 2026: chat `gemini-4-neon`, background `gemini-4-hydrogen`, new setting
+Done in code, 16 Dec 2026: chat `gemini-4-neon`, background `gemini-4-hydrogen` (changed 17 Dec to
+`gemini-3.5-flash-lite`: Hydrogen took 12-22s for the 4s crisis model check), new setting
 `GEMINI_REGION=us` (US multi-region). `scripts/gemini_check.py` found all three Gemini 4 models
 answer from `us` and `global` but not `us-central1`. Embeddings stay on `GOOGLE_MODEL_REGION`.
 Still to do: redeploy, then run the evals on Gemini.

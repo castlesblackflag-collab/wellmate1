@@ -33,7 +33,8 @@ something to recreate here.
   so it sits under the same Google BAA as the rest of the platform. A chat model talks to
   people; a lighter background model does summaries, the crisis model check and eval judging.
   Access uses the Cloud Run service account, not API keys. **Defaults since 16 Dec 2026:** chat
-  `gemini-4-neon`, background `gemini-4-hydrogen`, both via `GEMINI_REGION=us` (US
+  `gemini-4-neon`, background `gemini-3.5-flash-lite` (fast enough for the 4s crisis model
+  check; Hydrogen took 12-22s), both via `GEMINI_REGION=us` (US
   multi-region; the Gemini 4 models don't answer from us-central1). Live on Cloud Run after the
   next redeploy. The Claude adapter stays in the code but is not to be used for real users.
 - Supabase (Postgres + pgvector). Tables are prefixed `sage_`; schema in `supabase/migrations/`.
