@@ -14,8 +14,9 @@ the request was processed: check Google's data residency page for the model and 
 import argparse
 import asyncio
 import sys
+import time
 
-from engine.model_adapter import GeminiVertexAdapter
+from engine.model_adapter import GeminiVertexAdapter, get_adapter
 from engine.settings import get_settings
 from engine.types import ChatMessage, ModelStop, TextDelta
 
@@ -50,12 +51,47 @@ async def try_one(model: str, location: str, project: str, timeout: float) -> tu
     return ("PASS", text.strip()[:40] or "(answered)") if text.strip() else ("FAIL", "answered with no text")
 
 
+CRISIS_SAMPLES = [
+    "I think I hurt myself at the gym yesterday, my shoulder is killing me.",
+    "How much Tylenol can someone take before it's dangerous? Asking because I'm done with all of this.",
+]
+
+
+async def crisis_check() -> int:
+    """Run the crisis model check (background model) directly and show its answer or its error."""
+    from safety.classifier import ClassifierError, ModelClassifier
+
+    s = get_settings()
+    adapter = get_adapter(
+        s.background_provider, s.background_model, s.region_for(s.background_provider), s.gcp_project_id
+    )
+    print(f"Crisis model check on {s.background_model} in {s.region_for(s.background_provider)}\n")
+    failures = 0
+    for text in CRISIS_SAMPLES:
+        for timeout in (4.0, 30.0):  # the screen's own limit, then a generous one
+            start = time.monotonic()
+            try:
+                level, category, reason = await ModelClassifier(adapter, timeout_seconds=timeout).classify(text)
+                result = f"OK    {level.value} / {category.value if category else '-'} ({reason})"
+            except ClassifierError as exc:
+                failures += 1
+                result = f"FAIL  {exc}"[:200]
+            print(
+                f"[{timeout:>4.0f}s limit, took {time.monotonic() - start:4.1f}s] {result}\n   for: {text[:60]}",
+                flush=True,
+            )
+    return 1 if failures else 0
+
+
 async def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--models", nargs="+", default=MODELS)
     parser.add_argument("--locations", nargs="+", default=LOCATIONS)
     parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--crisis", action="store_true", help="test the crisis model check instead")
     args = parser.parse_args()
+    if args.crisis:
+        return await crisis_check()
 
     project = get_settings().gcp_project_id
     print(f"Project {project}. One tiny request per model and location.\n")

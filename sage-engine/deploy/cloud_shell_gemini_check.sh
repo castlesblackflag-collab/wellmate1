@@ -5,6 +5,7 @@
 # Each request costs a fraction of a cent. No user data is involved.
 set -euo pipefail
 BRANCH="${1:-main}"
+shift || true
 PROJECT=wellmate-i
 REPO=https://github.com/castlesblackflag-collab/wellmate1
 WORK="$HOME/sage-gemini-check"
@@ -30,5 +31,5 @@ uv venv -q -p 3.13 .venv
 uv pip install -q -p .venv/bin/python -r requirements.txt
 
 echo "== 3/3 Asking each Gemini model for one word"
-.venv/bin/python -u -m scripts.gemini_check 2>&1 | tee "$HOME/gemini-check.txt" || true
+.venv/bin/python -u -m scripts.gemini_check "$@" 2>&1 | tee "$HOME/gemini-check.txt" || true
 echo "== Done. Results are above and in ~/gemini-check.txt"
