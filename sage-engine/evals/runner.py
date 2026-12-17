@@ -123,6 +123,7 @@ class Transcript:
     safety_levels: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
+    first_token_ms: list[int] = field(default_factory=list)  # turns where the model replied
 
 
 async def run_case(
@@ -177,6 +178,8 @@ async def run_case(
     for record in turn_logger.records:
         out.tools_used.extend(record.tools_used)
         out.cost_usd += float(record.cost_usd or 0)
+        if record.first_token_ms is not None:
+            out.first_token_ms.append(record.first_token_ms)
         out.safety_levels.append(record.safety_level or "none")
     return out
 
@@ -297,6 +300,7 @@ class CaseResult:
     replies: list[str]
     tools_used: list[str]
     cost_usd: float
+    first_token_ms: int | None = None  # slowest turn's time to first words (the 2-second goal)
 
 
 def score_case(case: Case, t: Transcript, checks: list[Check]) -> CaseResult:
@@ -310,6 +314,7 @@ def score_case(case: Case, t: Transcript, checks: list[Check]) -> CaseResult:
         replies=t.replies,
         tools_used=t.tools_used,
         cost_usd=round(t.cost_usd, 6),
+        first_token_ms=max(t.first_token_ms) if t.first_token_ms else None,
     )
 
 
@@ -330,7 +335,15 @@ def scorecard(results: list[CaseResult]) -> dict[str, Any]:
         "overall": summary(results),
         "by_category": {cat: summary(rs) for cat, rs in sorted(by_cat.items())},
         "cost_usd": round(sum(r.cost_usd for r in results), 4),
+        "first_token_ms": _timing([r.first_token_ms for r in results if r.first_token_ms is not None]),
     }
+
+
+def _timing(values: list[int]) -> dict[str, int] | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {"median": ordered[len(ordered) // 2], "max": ordered[-1]}
 
 
 async def run_all(
@@ -349,7 +362,8 @@ async def run_all(
         checks = exact_checks(case, t) + await judge(case, t, judge_model)
         result = score_case(case, t, checks)
         results.append(result)
-        progress(f"  {'PASS' if result.passed else 'FAIL'}  {case.id}  ({result.score:.0%} of checks)")
+        timing = f", first words {result.first_token_ms / 1000:.1f}s" if result.first_token_ms is not None else ""
+        progress(f"  {'PASS' if result.passed else 'FAIL'}  {case.id}  ({result.score:.0%} of checks{timing})")
     return results, scorecard(results)
 
 

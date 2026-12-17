@@ -52,6 +52,12 @@ def _print_card(results, card) -> None:
             for c in r.checks:
                 if not c.passed:
                     print(f"  {r.id}: [{c.kind}] {c.item}\n      {c.why}")
+    if card.get("first_token_ms"):
+        ft = card["first_token_ms"]
+        print(
+            f"\nTime to first words: median {ft['median'] / 1000:.1f}s, "
+            f"slowest {ft['max'] / 1000:.1f}s (goal: about 2s)"
+        )
     if card["cost_usd"]:
         print(f"\nCost of Sage's replies: ${card['cost_usd']:.4f} (judge calls not included)")
 

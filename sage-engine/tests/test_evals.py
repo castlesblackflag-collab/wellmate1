@@ -196,3 +196,13 @@ def test_offline_cli(monkeypatch, capsys, tmp_path):
     out = capsys.readouterr().out
     assert "2/2 cases passed" in out and code == 0
     assert len(list(Path(tmp_path).glob("*.json"))) == 1
+
+
+def test_scorecard_reports_time_to_first_words():
+    from evals.runner import CaseResult, scorecard
+
+    def result(ms):
+        return CaseResult("c", "tone", True, 1.0, [], [], [], 0.0, first_token_ms=ms)
+
+    card = scorecard([result(1200), result(3400), result(800), result(None)])
+    assert card["first_token_ms"] == {"median": 1200, "max": 3400}
