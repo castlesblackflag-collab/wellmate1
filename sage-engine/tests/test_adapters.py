@@ -162,6 +162,9 @@ def test_gemini_adapter_streams_text_tools_and_usage():
     assert stop.reason == "tool_use" and stop.usage.input_tokens == 40 and stop.usage.output_tokens == 7
     config = client.kwargs["config"]
     assert config.automatic_function_calling.disable is True
+    # Thinking gets its own room on top of the answer's limit (the default 1500).
+    assert config.max_output_tokens == 1500 + 4096
+    assert config.thinking_config.thinking_level == "LOW"
     assert config.tools[0].function_declarations[0].parameters_json_schema == SPEC.input_schema
 
 

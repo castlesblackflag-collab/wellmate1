@@ -238,9 +238,14 @@ class GeminiVertexAdapter(ModelAdapter):
     ) -> AsyncIterator[ModelEvent]:
         from google.genai import types
 
+        from engine.settings import get_settings
+
+        s = get_settings()
         config = types.GenerateContentConfig(
             system_instruction=system,
-            max_output_tokens=max_tokens,
+            # Thinking counts toward this limit, so add room for it: max_tokens is the answer's share.
+            max_output_tokens=max_tokens + s.gemini_thinking_headroom,
+            thinking_config=types.ThinkingConfig(thinking_level=s.gemini_thinking_level.upper()),
             temperature=temperature,
             # We run tools ourselves so every call goes through validation and logging.
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),

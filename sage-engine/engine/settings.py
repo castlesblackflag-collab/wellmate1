@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     chat_model: str = "gemini-4-neon"
     background_provider: Literal["claude", "gemini", "fake"] = "gemini"
     background_model: str = "gemini-4-hydrogen"
+    # Gemini 4 thinks before answering, and the thinking counts toward its output limit. Without
+    # room for it, replies were cut off mid-sentence and the 120-token crisis model check failed
+    # every time (eval run, 16 Dec 2026). The headroom is added on top of each caller's limit, so
+    # that limit applies to the visible answer. "low" keeps replies fast and cheap; the bake-off
+    # can compare levels (minimal, low, medium, high, xhigh).
+    gemini_thinking_level: Literal["minimal", "low", "medium", "high", "xhigh"] = "low"
+    gemini_thinking_headroom: int = 4096
     # A short-lived Google access token for Claude calls, used only by deploy/cloud_shell_evals.sh
     # (Cloud Shell's built-in login works for gcloud but not for the Claude SDK). Cloud Run never
     # sets it and uses its service account instead.
