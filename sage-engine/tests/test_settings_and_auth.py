@@ -51,3 +51,37 @@ def test_bad_token_is_401(client_factory, monkeypatch):
     monkeypatch.setattr(auth, "verify_firebase_token", reject)
     r = client_factory().post("/v1/chat", json={"message": "hi"}, headers={"Authorization": "Bearer old"})
     assert r.status_code == 401
+
+
+def _preflight(client, origin: str):
+    return client.options(
+        "/v1/chat",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+
+
+def test_cors_allows_live_site_and_firebase_preview_channels(client_factory):
+    client = client_factory()
+    for origin in (
+        "https://thewellmate.live",
+        "https://wellmate-i--staging-p29ocdai.web.app",
+        "https://wellmate-i--staging-x7k2m9qa.web.app",
+    ):
+        res = _preflight(client, origin)
+        assert res.headers.get("access-control-allow-origin") == origin, origin
+
+
+def test_cors_rejects_lookalike_sites(client_factory):
+    client = client_factory()
+    for origin in (
+        "https://evil.example",
+        "https://wellmate-i--staging-abc.web.app.evil.example",
+        "https://other-site--staging-abc.web.app",
+        "http://wellmate-i--staging-abc.web.app",
+    ):
+        res = _preflight(client, origin)
+        assert "access-control-allow-origin" not in res.headers, origin

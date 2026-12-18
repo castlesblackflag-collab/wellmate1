@@ -23,6 +23,11 @@ DEFAULT_ORIGINS = [
     "https://wellmate-i.firebaseapp.com",
 ]
 
+# Firebase Hosting preview channels of the wellmate-i site, e.g. the staging channel
+# (https://wellmate-i--staging-<random>.web.app). The random part changes when a channel
+# expires and is recreated, so they're allowed by pattern. Only this project's site matches.
+DEFAULT_ORIGIN_REGEX = r"https://wellmate-i--[a-z0-9-]+\.web\.app"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
@@ -115,10 +120,10 @@ class Settings(BaseSettings):
     job_audience: str | None = None  # the engine's Cloud Run URL
     job_invoker_email: str | None = None  # the service account Cloud Scheduler uses
 
-    # Browsers allowed to call the engine. Lovable preview hosts change, so they can be
-    # allowed with a pattern instead, e.g. ALLOWED_ORIGIN_REGEX=https://.*\.lovable\.app
+    # Browsers allowed to call the engine: the exact sites above, plus anything matching
+    # the pattern (by default the Firebase preview channels, including staging).
     allowed_origins: list[str] = DEFAULT_ORIGINS
-    allowed_origin_regex: str | None = None
+    allowed_origin_regex: str | None = DEFAULT_ORIGIN_REGEX
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":
