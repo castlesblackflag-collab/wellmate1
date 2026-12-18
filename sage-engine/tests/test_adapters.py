@@ -217,7 +217,10 @@ def test_gemini_credentials_come_from_vertex_access_token_only_when_set(monkeypa
     monkeypatch.setenv("VERTEX_ACCESS_TOKEN", "token-from-cloud-shell")
     get_settings.cache_clear()
     try:
-        assert vertex_credentials().token == "token-from-cloud-shell"
+        creds = vertex_credentials()
+        assert creds.token == "token-from-cloud-shell"
+        # It renews itself through gcloud instead of failing when the token lapses.
+        assert creds.expiry is not None and creds._refresh_handler is not None
     finally:
         monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
         get_settings.cache_clear()

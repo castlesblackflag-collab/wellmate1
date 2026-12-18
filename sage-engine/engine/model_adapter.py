@@ -100,7 +100,31 @@ def vertex_credentials() -> Any:
         return None
     from google.oauth2.credentials import Credentials
 
-    return Credentials(token=token)
+    # gcloud hands back a cached token that may expire mid-run (an eval run stopped with 401
+    # ACCESS_TOKEN_TYPE_UNSUPPORTED, 17 Dec 2026). Treat each token as good for a few minutes and
+    # fetch a fresh one from gcloud when it lapses.
+    creds = Credentials(token=token, refresh_handler=_gcloud_token)
+    creds.expiry = _soon()
+    return creds
+
+
+def _soon() -> Any:
+    from datetime import UTC, datetime, timedelta
+
+    # google-auth compares expiry as naive UTC.
+    return (datetime.now(UTC) + timedelta(minutes=4)).replace(tzinfo=None)
+
+
+def _gcloud_token(request: Any, scopes: Any) -> tuple[str, Any]:
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            ["gcloud", "auth", "print-access-token"], capture_output=True, text=True, check=True, timeout=30
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise UpstreamError(f"could not refresh the Google token from gcloud: {exc}") from exc
+    return out.stdout.strip(), _soon()
 
 
 class ClaudeVertexAdapter(ModelAdapter):
