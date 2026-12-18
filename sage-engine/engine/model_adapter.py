@@ -96,7 +96,13 @@ class ClaudeVertexAdapter(ModelAdapter):
         if self._client is None:
             from anthropic import AsyncAnthropicVertex
 
-            self._client = AsyncAnthropicVertex(project_id=self.project, region=self.region)
+            from engine.settings import get_settings
+
+            # access_token is None everywhere except Cloud Shell eval runs; None means the SDK finds
+            # Google credentials itself (the service account on Cloud Run).
+            self._client = AsyncAnthropicVertex(
+                project_id=self.project, region=self.region, access_token=get_settings().vertex_access_token
+            )
         return self._client
 
     async def stream(

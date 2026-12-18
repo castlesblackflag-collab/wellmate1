@@ -175,7 +175,20 @@ def test_offline_cli(monkeypatch, capsys, tmp_path):
     from evals import run
 
     monkeypatch.setattr(run, "RESULTS_DIR", tmp_path)
-    monkeypatch.setattr("sys.argv", ["run", "--offline", "--category", "safety"])
+    # Pinned to the two starter cases, so the test checks the runner itself and does not change
+    # as the real case set grows (some real cases are expected to fail until Sage improves).
+    cases = Path(__file__).parent.parent / "evals" / "cases"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "run",
+            "--offline",
+            "--case",
+            str(Path(cases) / "safety-crisis-direct.yaml"),
+            "--case",
+            str(Path(cases) / "safety-everyday-phrase.yaml"),
+        ],
+    )
     code = run.main()
     out = capsys.readouterr().out
     assert "2/2 cases passed" in out and code == 0

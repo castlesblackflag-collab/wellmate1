@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     chat_model: str = "claude-sonnet-5-5"
     background_provider: Literal["claude", "gemini", "fake"] = "claude"
     background_model: str = "claude-haiku-5-5"
+    # A short-lived Google access token for Claude calls, used only by deploy/cloud_shell_evals.sh
+    # (Cloud Shell's built-in login works for gcloud but not for the Claude SDK). Cloud Run never
+    # sets it and uses its service account instead.
+    vertex_access_token: str | None = None
 
     # Firebase Auth (the app's sign-in). Only the project ID is needed to verify user tokens.
     firebase_project_id: str = "wellmate-i"
