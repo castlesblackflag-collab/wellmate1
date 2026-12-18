@@ -32,9 +32,11 @@ something to recreate here.
 - Language layer: **Gemini on Vertex AI** (decision D22), through `engine/model_adapter.py`,
   so it sits under the same Google BAA as the rest of the platform. A chat model talks to
   people; a lighter background model does summaries, the crisis model check and eval judging.
-  Access uses the Cloud Run service account, not API keys. **Switch-over pending:** the code
-  default is still Claude until the exact Gemini model IDs are confirmed in Model Garden
-  (see D22). The Claude adapter stays in the code but is not to be used for real users.
+  Access uses the Cloud Run service account, not API keys. **Defaults since 16 Dec 2026:** chat
+  `gemini-4-neon`, background `gemini-3.5-flash-lite` (fast enough for the 4s crisis model
+  check; Hydrogen took 12-22s), both via `GEMINI_REGION=us` (US
+  multi-region; the Gemini 4 models don't answer from us-central1). Live on Cloud Run after the
+  next redeploy. The Claude adapter stays in the code but is not to be used for real users.
 - Supabase (Postgres + pgvector). Tables are prefixed `sage_`; schema in `supabase/migrations/`.
 - Users are identified by their **Firebase Auth uid** (same key the app uses everywhere).
 

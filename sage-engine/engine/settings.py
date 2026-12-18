@@ -38,15 +38,30 @@ class Settings(BaseSettings):
     # spreading load across US regions. "global" is about 10% cheaper but gives no guarantee about
     # where health data is processed, so we don't use it. A single region (e.g. "us-east5") also works.
     model_region: str = "us"
-    # Where Gemini and embedding requests go. Kept separate because Google's own models use
-    # ordinary regions here.
+    # Where Gemini requests go. "us" is the US multi-region: processing stays inside the United
+    # States. Checked 16 Dec 2026 (scripts/gemini_check.py): the Gemini 4 models answer from "us"
+    # and "global" but not from us-central1. Like Claude, we don't use "global" for health data.
+    gemini_region: str = "us"
+    # Where embedding requests go (text-embedding-005 works here; the library was indexed with it).
     google_model_region: str = "us-central1"
 
-    # Models. Vertex AI model IDs carry a version suffix; confirm the exact IDs in Model Garden.
-    chat_provider: Literal["claude", "gemini", "fake"] = "claude"
-    chat_model: str = "claude-sonnet-5-5"
-    background_provider: Literal["claude", "gemini", "fake"] = "claude"
-    background_model: str = "claude-haiku-5-5"
+    # Language layer (D22): Gemini on Vertex AI. IDs confirmed in Model Garden, 15 Dec 2026.
+    # The chat model talks to people; the background model does summaries, the crisis model
+    # check and eval judging. The Claude adapter stays only for comparison, not for real users.
+    chat_provider: Literal["claude", "gemini", "fake"] = "gemini"
+    chat_model: str = "gemini-4-neon"
+    background_provider: Literal["claude", "gemini", "fake"] = "gemini"
+    # Background: gemini-3.5-flash-lite. The crisis model check must answer within 4s; in the US
+    # region gemini-4-hydrogen took 12-22s (any thinking level), Flash Lite 1.2-2.3s, and both
+    # judged the test messages the same (scripts/gemini_check.py --crisis, 17 Dec 2026).
+    background_model: str = "gemini-3.5-flash-lite"
+    # Gemini 4 thinks before answering, and the thinking counts toward its output limit. Without
+    # room for it, replies were cut off mid-sentence and the 120-token crisis model check failed
+    # every time (eval run, 16 Dec 2026). The headroom is added on top of each caller's limit, so
+    # that limit applies to the visible answer. "low" keeps replies fast and cheap; the bake-off
+    # can compare levels (minimal, low, medium, high, xhigh).
+    gemini_thinking_level: Literal["minimal", "low", "medium", "high", "xhigh"] = "low"
+    gemini_thinking_headroom: int = 4096
     # A short-lived Google access token for Claude calls, used only by deploy/cloud_shell_evals.sh
     # (Cloud Shell's built-in login works for gcloud but not for the Claude SDK). Cloud Run never
     # sets it and uses its service account instead.
@@ -115,7 +130,11 @@ class Settings(BaseSettings):
         return self
 
     def region_for(self, provider: str) -> str:
-        return self.model_region if provider == "claude" else self.google_model_region
+        if provider == "claude":
+            return self.model_region
+        if provider == "gemini":
+            return self.gemini_region
+        return self.google_model_region
 
     @property
     def supabase_configured(self) -> bool:

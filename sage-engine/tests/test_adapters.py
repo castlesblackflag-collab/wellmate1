@@ -162,6 +162,9 @@ def test_gemini_adapter_streams_text_tools_and_usage():
     assert stop.reason == "tool_use" and stop.usage.input_tokens == 40 and stop.usage.output_tokens == 7
     config = client.kwargs["config"]
     assert config.automatic_function_calling.disable is True
+    # Thinking gets its own room on top of the answer's limit (the default 1500).
+    assert config.max_output_tokens == 1500 + 4096
+    assert config.thinking_config.thinking_level == "LOW"
     assert config.tools[0].function_declarations[0].parameters_json_schema == SPEC.input_schema
 
 
@@ -201,3 +204,46 @@ def test_claude_client_uses_vertex_access_token_only_when_set(monkeypatch):
     finally:
         monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
         get_settings.cache_clear()
+
+
+def test_gemini_credentials_come_from_vertex_access_token_only_when_set(monkeypatch):
+    from engine.model_adapter import vertex_credentials
+    from engine.settings import get_settings
+
+    monkeypatch.delenv("VERTEX_ACCESS_TOKEN", raising=False)
+    get_settings.cache_clear()
+    assert vertex_credentials() is None
+
+    monkeypatch.setenv("VERTEX_ACCESS_TOKEN", "token-from-cloud-shell")
+    get_settings.cache_clear()
+    try:
+        assert vertex_credentials().token == "token-from-cloud-shell"
+    finally:
+        monkeypatch.delenv("VERTEX_ACCESS_TOKEN")
+        get_settings.cache_clear()
+
+
+def test_gemini_thought_signature_round_trips():
+    # Gemini 4 refuses a follow-up request unless each tool call's thought signature comes back.
+    client = FakeGeminiClient(
+        [
+            _chunk(
+                [
+                    types.Part(
+                        function_call=types.FunctionCall(name="knowledge_search", args={"q": "sleep"}),
+                        thought_signature=b"\x01sig-bytes\xff",
+                    )
+                ],
+                finish=types.FinishReason.STOP,
+            )
+        ]
+    )
+    adapter = GeminiVertexAdapter("gemini-test", "us", "proj", client=client)
+    events = asyncio.run(collect(adapter.stream(system="s", messages=CONVO[:1], tools=[SPEC])))
+    call = next(e for e in events if isinstance(e, ToolUseRequested)).call
+    assert call.signature
+
+    # Saved as JSON (as the conversation store does), read back, then sent to Gemini again.
+    saved = ChatMessage(role="assistant", tool_calls=[call]).model_dump(mode="json")
+    contents = to_gemini_contents([CONVO[0], ChatMessage.model_validate(saved)])
+    assert contents[1].parts[0].thought_signature == b"\x01sig-bytes\xff"

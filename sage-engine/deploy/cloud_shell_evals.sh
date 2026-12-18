@@ -16,7 +16,12 @@ gcloud config set project "$PROJECT" -q >/dev/null 2>&1
 
 # Cloud Shell's built-in login works for gcloud but not for the Claude SDK ("service account info
 # is missing 'email'"), so hand the SDK a short-lived token from that same login (valid ~1 hour).
-export VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+if ! VERTEX_ACCESS_TOKEN="$(gcloud auth print-access-token 2>/dev/null)" || [ -z "$VERTEX_ACCESS_TOKEN" ]; then
+  echo "Cloud Shell is not logged in to Google right now. Restart Cloud Shell (the three-dot menu, then"
+  echo "Restart) or run: gcloud auth login   ... then run this line again."
+  exit 1
+fi
+export VERTEX_ACCESS_TOKEN
 
 echo "== 1/3 Getting the code ($BRANCH)"
 rm -rf "$WORK"
@@ -31,5 +36,5 @@ uv pip install -q -p .venv/bin/python -r requirements.txt
 
 echo "== 3/3 Running the evals (a few minutes; each case talks to the live model)"
 export SUPABASE_SERVICE_KEY="$(gcloud secrets versions access latest --secret=SUPABASE_SERVICE_KEY --project "$PROJECT")"
-.venv/bin/python -m evals.run --save --notes "Cloud Shell run of $BRANCH" "$@" 2>&1 | tee "$HOME/eval-run.txt"
+.venv/bin/python -u -m evals.run --save --notes "Cloud Shell run of $BRANCH" "$@" 2>&1 | tee "$HOME/eval-run.txt"
 echo "== Done. The scorecard is above and in ~/eval-run.txt"

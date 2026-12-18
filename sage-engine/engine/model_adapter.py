@@ -7,6 +7,7 @@ Both real adapters call Vertex AI with Google credentials: the Cloud Run service
 production, your own `gcloud auth application-default login` locally. No API keys.
 """
 
+import base64
 import json
 import logging
 from abc import ABC, abstractmethod
@@ -82,6 +83,24 @@ def to_claude_messages(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
 
 
 _CLAUDE_STOP = {"end_turn": "end_turn", "tool_use": "tool_use", "max_tokens": "max_tokens", "refusal": "refusal"}
+
+
+def vertex_credentials() -> Any:
+    """Google credentials for the google-genai SDK (Gemini and embeddings).
+
+    None, so the SDK finds credentials itself (the service account on Cloud Run), unless
+    VERTEX_ACCESS_TOKEN is set. Only the Cloud Shell scripts set it: Cloud Shell's built-in login
+    fails in these SDKs ("service account info is missing 'email'"), so they pass a short-lived
+    token from gcloud instead.
+    """
+    from engine.settings import get_settings
+
+    token = get_settings().vertex_access_token
+    if not token:
+        return None
+    from google.oauth2.credentials import Credentials
+
+    return Credentials(token=token)
 
 
 class ClaudeVertexAdapter(ModelAdapter):
@@ -180,7 +199,10 @@ def to_gemini_contents(messages: Sequence[ChatMessage]) -> list[Any]:
                 parts.append(types.Part(text=msg.text))
             for call in msg.tool_calls:
                 parts.append(
-                    types.Part(function_call=types.FunctionCall(id=call.id, name=call.name, args=call.arguments))
+                    types.Part(
+                        function_call=types.FunctionCall(id=call.id, name=call.name, args=call.arguments),
+                        thought_signature=base64.b64decode(call.signature) if call.signature else None,
+                    )
                 )
             contents.append(types.Content(role="model", parts=parts or [types.Part(text="")]))
         else:
@@ -200,7 +222,9 @@ class GeminiVertexAdapter(ModelAdapter):
         if self._client is None:
             from google import genai
 
-            self._client = genai.Client(vertexai=True, project=self.project, location=self.region)
+            self._client = genai.Client(
+                vertexai=True, project=self.project, location=self.region, credentials=vertex_credentials()
+            )
         return self._client
 
     async def stream(
@@ -214,9 +238,14 @@ class GeminiVertexAdapter(ModelAdapter):
     ) -> AsyncIterator[ModelEvent]:
         from google.genai import types
 
+        from engine.settings import get_settings
+
+        s = get_settings()
         config = types.GenerateContentConfig(
             system_instruction=system,
-            max_output_tokens=max_tokens,
+            # Thinking counts toward this limit, so add room for it: max_tokens is the answer's share.
+            max_output_tokens=max_tokens + s.gemini_thinking_headroom,
+            thinking_config=types.ThinkingConfig(thinking_level=s.gemini_thinking_level.upper()),
             temperature=temperature,
             # We run tools ourselves so every call goes through validation and logging.
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
@@ -249,8 +278,14 @@ class GeminiVertexAdapter(ModelAdapter):
                         yield TextDelta(text=part.text)
                     if part.function_call:
                         fc = part.function_call
+                        signature = getattr(part, "thought_signature", None)
                         calls.append(
-                            ToolCall(id=fc.id or f"call_{len(calls)}", name=fc.name, arguments=dict(fc.args or {}))
+                            ToolCall(
+                                id=fc.id or f"call_{len(calls)}",
+                                name=fc.name,
+                                arguments=dict(fc.args or {}),
+                                signature=base64.b64encode(signature).decode() if signature else None,
+                            )
                         )
                 if candidate and candidate.finish_reason:
                     finish = str(candidate.finish_reason)
