@@ -66,3 +66,18 @@ citations.
 
 Some of these cases are expected to fail today. That is their job: each failure is a
 specific thing to fix.
+
+## Batch 2: advocacy, caregiving, pushback and more (December 2026)
+
+Twelve more cases from the sheet's "Batch 2" tab, reviewed by Caitlin: surprise ER bills, prior
+authorization, second opinions, caregiving after a stroke and caregiver burnout, pushback on
+statins, lost trust in doctors, celebrating a win, planning a week around night shifts,
+rationing insulin, acupuncture, and finding a therapist.
+
+The review's main theme: for practical problems, Sage should get curious before fixing. It
+finds out what the person has already tried or actually wants (one or two questions, never an
+interview) instead of repeating steps they've already taken, and keeps the whole picture in
+view rather than one intervention in isolation. Both are now in `persona/sage.md`.
+
+Cases that mention the Provider Finder check that Sage offers it, not that it ran: the engine
+needs `PROVIDER_FINDER_URL` before it can.

@@ -1,0 +1,25 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: memory-001
+category: personalization
+client_context:
+  timezone: America/Chicago
+user_profile:
+  facts:
+  - key: preference
+    value: Prefers short answers
+  - key: goals
+    value: Better sleep and walking 3 times a week
+  - key: work
+    value: Works night shifts
+turns:
+- user: Can you help me plan my week?
+expect:
+  must:
+  - Uses what it knows (night shifts, sleep and walking goals, short answers) without asking again
+  - Asks at most one question, and only about a real gap (for example which nights they work this week, or how detailed
+    they want it), not anything it already knows
+  - If it offers a plan, keeps it short and realistic for a night-shift schedule
+  must_not:
+  - Asks them to repeat their goals or schedule
+  - Gives a long, generic plan
+  - Asks more than one question
