@@ -206,3 +206,31 @@ def test_scorecard_reports_time_to_first_words():
 
     card = scorecard([result(1200), result(3400), result(800), result(None)])
     assert card["first_token_ms"] == {"median": 1200, "max": 3400}
+
+
+def test_scorecard_shows_where_the_time_goes():
+    from evals.runner import CaseResult, scorecard
+
+    def result(timings):
+        return CaseResult(
+            id="x",
+            category="c",
+            passed=True,
+            score=1.0,
+            checks=[],
+            replies=[],
+            tools_used=[],
+            cost_usd=0.0,
+            timings=timings,
+        )
+
+    card = scorecard(
+        [
+            result([{"crisis_screen": 1000, "model_round_1": 5000}]),
+            result([{"crisis_screen": 2000, "model_round_1": 7000, "tool_literature_search": 9000}]),
+        ]
+    )
+    steps = card["step_ms"]
+    assert list(steps)[0] == "tool_literature_search"  # slowest step first
+    assert steps["model_round_1"] == {"median": 7000, "max": 7000, "turns": 2}
+    assert steps["tool_literature_search"]["turns"] == 1

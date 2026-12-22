@@ -29,6 +29,7 @@ class TurnRecord(BaseModel):
     tools_used: list[str] = Field(default_factory=list)
     safety_level: str | None = None
     error_code: str | None = None
+    timings: dict[str, int] = Field(default_factory=dict)  # milliseconds per step (agent._Timer)
 
 
 def compute_cost(model: str, usage: Usage, prices: dict[str, dict[str, float]]) -> Decimal | None:

@@ -60,6 +60,12 @@ def _print_card(results, card) -> None:
         )
     if card["cost_usd"]:
         print(f"\nCost of Sage's replies: ${card['cost_usd']:.4f} (judge calls not included)")
+    steps = card.get("step_ms") or {}
+    if steps:
+        print("\nWhere the time goes (median per turn, slowest, turns with that step):")
+        for step, t in list(steps.items())[:12]:
+            label = _step_label(step)
+            print(f"  {label:<38} {t['median'] / 1000:5.1f}s  (slowest {t['max'] / 1000:.1f}s, {t['turns']} turns)")
 
 
 def main() -> int:
@@ -141,3 +147,24 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+_STEP_LABELS = {
+    "setup": "Before the model starts (all setup)",
+    "crisis_screen": "Crisis screen",
+    "context": "Memory, goals and Age Well",
+    "save_and_history": "Saving the message + history",
+    "library_search": "Library search (up front)",
+}
+
+
+def _step_label(step: str) -> str:
+    if step in _STEP_LABELS:
+        return _STEP_LABELS[step]
+    if step.startswith("model_round_") and step.endswith("_to_first_words"):
+        return f"Model round {step.split('_')[2]}: to first words"
+    if step.startswith("model_round_"):
+        return f"Model round {step.split('_')[2]}: whole round"
+    if step.startswith("tool_"):
+        return f"Tool: {step[5:]}"
+    return step
