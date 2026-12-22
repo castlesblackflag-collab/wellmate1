@@ -198,3 +198,134 @@ def test_screen_result_defaults():
 def test_unused_uuid_is_not_found():
     with pytest.raises(NotFoundError):
         run(build(), conversation_id=uuid.uuid4())
+
+
+# --- Speed: setup side by side, library up front, tools in parallel, per-step timings ---
+
+import time  # noqa: E402
+
+from pydantic import BaseModel  # noqa: E402
+
+from engine.types import Citation  # noqa: E402
+from tools.base import Tool  # noqa: E402
+
+
+class FakeLibrary(Tool):
+    name = "knowledge_search"
+    description = "fake library"
+    activity_label = "Checking our health library"
+
+    class Input(BaseModel):
+        query: str
+        max_results: int = 5
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.queries: list[str] = []
+
+    async def run(self, args, ctx):
+        self.queries.append(args.query)
+        return ToolResult(
+            content={"query": args.query, "results": self.rows},
+            citations=[Citation(title=r["title"], source_type="corpus", identifier=r["title"]) for r in self.rows],
+        )
+
+
+class SlowTool(Tool):
+    description = "sleeps"
+    activity_label = "Working"
+
+    class Input(BaseModel):
+        pass
+
+    def __init__(self, name):
+        self.name = name
+
+    async def run(self, args, ctx):
+        await asyncio.sleep(0.2)
+        return ToolResult(content=f"{self.name} done")
+
+
+LIB_ROWS = [
+    {"title": "Sleep basics", "content": "Keep a regular schedule.", "publisher": "MedlinePlus", "similarity": 0.71},
+    {"title": "Unrelated", "content": "Something else.", "publisher": "NCI", "similarity": 0.31},
+]
+
+
+def build_with(tools, rounds, screen=None, **settings):
+    sage = build(rounds=rounds, screen=screen, **settings)
+    for t in tools:
+        sage.tools.register(t)
+    return sage
+
+
+def test_library_is_searched_up_front_and_close_matches_reach_the_model():
+    lib = FakeLibrary(LIB_ROWS)
+    answer = [TextDelta(text="MedlinePlus suggests a regular schedule."), ModelStop(reason="end_turn")]
+    sage = build_with([lib], [answer])
+    conv, events = run(sage, message="How can I sleep better?")
+    assert lib.queries == ["How can I sleep better?"]
+    system = sage.model.calls[0]["system"]
+    assert "From The Wellmate's library" in system and "Sleep basics" in system
+    assert "Unrelated" not in system  # below the similarity floor
+    assert len(sage.model.calls) == 1  # no round spent deciding to search
+    record = sage.turn_logger.records[0]
+    assert "knowledge_search" in record.tools_used
+    cites = [e for e in events if e.event == "citations"][0].data["items"]
+    assert [c["title"] for c in cites] == ["Sleep basics"]  # credited because the reply names MedlinePlus
+
+
+def test_up_front_passages_are_not_cited_when_the_reply_does_not_use_them():
+    lib = FakeLibrary(LIB_ROWS)
+    sage = build_with([lib], [[TextDelta(text="Nice work this week!"), ModelStop(reason="end_turn")]])
+    _, events = run(sage, message="I walked three times this week!")
+    assert "citations" not in kinds(events)
+
+
+def test_library_prefetch_can_be_turned_off():
+    lib = FakeLibrary(LIB_ROWS)
+    sage = build_with([lib], [ANSWER_ROUND], library_prefetch=False)
+    run(sage, message="How can I sleep better?")
+    assert lib.queries == [] and "From The Wellmate's library" not in sage.model.calls[0]["system"]
+
+
+def test_crisis_still_answers_without_the_model_and_saves_the_message():
+    lib = FakeLibrary(LIB_ROWS)
+    sage = build_with([lib], [ANSWER_ROUND], screen=AlwaysCrisis())
+    conv, events = run(sage, message="I want to end it")
+    assert sage.model.calls == []
+    assert "safety" in kinds(events)
+    assert [m.role for m in sage.conversations.messages[conv.id]] == ["user", "assistant"]
+
+
+def test_tool_calls_in_one_round_run_side_by_side():
+    both = [
+        ToolUseRequested(call=ToolCall(id="a", name="slow_a", arguments={})),
+        ToolUseRequested(call=ToolCall(id="b", name="slow_b", arguments={})),
+        ModelStop(reason="tool_use"),
+    ]
+    sage = build_with([SlowTool("slow_a"), SlowTool("slow_b")], [both, ANSWER_ROUND])
+    t0 = time.monotonic()
+    conv, _ = run(sage)
+    assert time.monotonic() - t0 < 0.35  # two 0.2s tools, not 0.4s
+    roles = [(m.role, m.tool_call_id) for m in sage.conversations.messages[conv.id]]
+    assert roles == [("user", None), ("assistant", None), ("tool", "a"), ("tool", "b"), ("assistant", None)]
+
+
+def test_turn_log_records_time_per_step():
+    sage = build_with([FakeLibrary(LIB_ROWS)], [TOOL_ROUND, ANSWER_ROUND])
+    run(sage, message="How can I sleep better?")
+    steps = sage.turn_logger.records[0].timings
+    expected = (
+        "crisis_screen",
+        "context",
+        "save_and_history",
+        "library_search",
+        "setup",
+        "model_round_1",
+        "model_round_2",
+        "model_round_1_to_first_words",
+        "tool_lookup",
+    )
+    for step in expected:
+        assert step in steps, step

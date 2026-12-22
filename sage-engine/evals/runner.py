@@ -124,6 +124,7 @@ class Transcript:
     errors: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
     first_token_ms: list[int] = field(default_factory=list)  # turns where the model replied
+    timings: list[dict[str, int]] = field(default_factory=list)  # per turn: milliseconds per step
 
 
 async def run_case(
@@ -181,6 +182,7 @@ async def run_case(
         if record.first_token_ms is not None:
             out.first_token_ms.append(record.first_token_ms)
         out.safety_levels.append(record.safety_level or "none")
+        out.timings.append(dict(record.timings))
     return out
 
 
@@ -301,6 +303,7 @@ class CaseResult:
     tools_used: list[str]
     cost_usd: float
     first_token_ms: int | None = None  # slowest turn's time to first words (the 2-second goal)
+    timings: list[dict[str, int]] = field(default_factory=list)
 
 
 def score_case(case: Case, t: Transcript, checks: list[Check]) -> CaseResult:
@@ -315,6 +318,7 @@ def score_case(case: Case, t: Transcript, checks: list[Check]) -> CaseResult:
         tools_used=t.tools_used,
         cost_usd=round(t.cost_usd, 6),
         first_token_ms=max(t.first_token_ms) if t.first_token_ms else None,
+        timings=t.timings,
     )
 
 
@@ -336,7 +340,23 @@ def scorecard(results: list[CaseResult]) -> dict[str, Any]:
         "by_category": {cat: summary(rs) for cat, rs in sorted(by_cat.items())},
         "cost_usd": round(sum(r.cost_usd for r in results), 4),
         "first_token_ms": _timing([r.first_token_ms for r in results if r.first_token_ms is not None]),
+        "step_ms": step_breakdown(results),
     }
+
+
+def step_breakdown(results: list[CaseResult]) -> dict[str, dict[str, int]]:
+    """Where the time goes: per step, the median and slowest milliseconds across the turns
+    that had that step, and how many turns had it."""
+    by_step: dict[str, list[int]] = defaultdict(list)
+    for r in results:
+        for turn in r.timings:
+            for step, ms in turn.items():
+                by_step[step].append(ms)
+    out = {}
+    for step, values in by_step.items():
+        t = _timing(values) or {}
+        out[step] = {**t, "turns": len(values)}
+    return dict(sorted(out.items(), key=lambda kv: -kv[1].get("median", 0)))
 
 
 def _timing(values: list[int]) -> dict[str, int] | None:

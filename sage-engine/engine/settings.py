@@ -103,6 +103,11 @@ class Settings(BaseSettings):
     crisis_model_timeout_seconds: float = 4.0
     max_tool_rounds: int = 5  # how many times Sage may call tools before it must answer
     history_messages: int = 30  # recent messages sent to the model each turn
+    # Search the library for each message while the crisis screen runs, and hand the model the
+    # close matches up front, so it doesn't spend a whole round deciding to search.
+    library_prefetch: bool = True
+    library_prefetch_results: int = 4
+    library_prefetch_min_similarity: float = 0.45
     summary_count: int = 3  # past-session summaries included in context
     idle_minutes_before_close: int = 30  # background job closes and summarizes after this
 

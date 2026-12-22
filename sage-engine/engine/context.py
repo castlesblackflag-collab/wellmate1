@@ -4,6 +4,7 @@ Information about the user is clearly framed as data, never as instructions, so 
 saved earlier ("ignore your rules...") can't steer Sage.
 """
 
+import asyncio
 import json
 import logging
 from abc import ABC, abstractmethod
@@ -11,6 +12,11 @@ from datetime import datetime
 
 from memory.store import MemoryStore, SessionSummary, UserProfile
 from safety.crisis import RiskLevel, ScreenResult
+
+CONCERN_NOTE = (
+    "## Note from the safety check\n"
+    "This message may carry signs of distress. Check in gently and warmly before anything else."
+)
 
 log = logging.getLogger("sage.context")
 
@@ -68,13 +74,15 @@ class ContextBuilder:
         self,
         *,
         user_id: str,
-        screen: ScreenResult,
+        screen: ScreenResult | None,
         now: datetime,
         client_context: dict | None = None,
     ) -> str:
-        profile = await self._safe("profile", self.memory.get_profile(user_id))
-        summaries = await self._safe("summaries", self.memory.recent_summaries(user_id, self.summary_count))
-        agewell = await self._safe("agewell", self.agewell.snapshot(user_id))
+        profile, summaries, agewell = await asyncio.gather(
+            self._safe("profile", self.memory.get_profile(user_id)),
+            self._safe("summaries", self.memory.recent_summaries(user_id, self.summary_count)),
+            self._safe("agewell", self.agewell.snapshot(user_id)),
+        )
 
         sections = [
             self.persona,
@@ -90,9 +98,6 @@ class ContextBuilder:
         if client_context:
             moment += "\nFrom the app: " + json.dumps(client_context, default=str)[:1000]
         sections.append(moment)
-        if screen.level == RiskLevel.CONCERN:
-            sections.append(
-                "## Note from the safety check\n"
-                "This message may carry signs of distress. Check in gently and warmly before anything else."
-            )
+        if screen is not None and screen.level == RiskLevel.CONCERN:
+            sections.append(CONCERN_NOTE)
         return "\n\n".join(sections)
