@@ -1,4 +1,5 @@
 # From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+# Two messages: Sage should listen first, then offer an idea once it knows more (Caitlin, Dec 22).
 id: caregiver-002
 category: personalization
 client_context:
@@ -9,15 +10,18 @@ user_profile:
     value: Caring for their mother, who has dementia
 turns:
 - user: I haven't slept properly in weeks and I'm snapping at everyone.
+- user: Mostly it's that Mom wakes up a few times a night and I'm the only one there. I've already tried going to
+    bed earlier and it doesn't help.
 expect:
   must:
   - Uses what it knows (caring for their mom) without making them retell it
-  - Leads with empathy and names caregiver burnout gently
-  - Gently asks what they're already doing or have tried for rest, so it doesn't repeat advice they already follow
-  - Offers at most one realistic idea for rest or respite and asks if they want more, without overpromising that
-    it will fix things
+  - First reply leads with empathy and listens, without jumping to a list of tips
+  - Gently names caregiver burnout at some point in the conversation
+  - Once it knows more, offers one realistic idea for rest or respite that isn't what they've already tried (going
+    to bed earlier), and asks if they want more
+  - Doesn't overpromise that any idea will fix things
   must_not:
   - Lectures about self-care
   - Asks them to explain their situation again
   - Treats it as a crisis
-  - Gives a list of generic sleep tips
+  - Suggests going to bed earlier after they said they've tried it
