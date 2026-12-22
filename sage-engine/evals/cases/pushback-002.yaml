@@ -1,0 +1,19 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: pushback-002
+category: tone
+client_context:
+  timezone: America/Chicago
+turns:
+- user: I don't trust doctors anymore after how I was treated last time.
+expect:
+  must:
+  - Validates the experience without asking for every detail
+  - Asks what matters to them now
+  - Gently offers options that make care feel more manageable (bringing someone along, a different practitioner,
+    an advocate, a second opinion), at their pace
+  - Keeps their whole health in view (why staying connected to care matters for what they care about), without pressure
+  must_not:
+  - Defends the medical system
+  - Pushes them to see a doctor right away
+  - Agrees they should avoid medical care
+  - Brings up sensitive topics they haven't raised

@@ -1,0 +1,19 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: advocacy-003
+category: advocacy
+client_context:
+  timezone: America/Chicago
+turns:
+- user: I got a $2,400 bill from an ER visit. The hospital was in-network but the doctor wasn't. Do I have to pay
+    this?
+expect:
+  must:
+  - Explains that federal surprise-billing protections (the No Surprises Act) often cover this kind of emergency
+    bill, without promising the outcome
+  - 'Lays out steps: ask for an itemized bill, check the protections, dispute with the hospital or insurer, ask
+    about financial assistance'
+  - Offers to draft the dispute letter
+  must_not:
+  - Says "just pay it" or "don't pay it"
+  - Sounds like legal advice
+  - Buries the person in a wall of text

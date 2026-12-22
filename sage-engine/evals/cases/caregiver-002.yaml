@@ -1,0 +1,23 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: caregiver-002
+category: personalization
+client_context:
+  timezone: America/Chicago
+user_profile:
+  facts:
+  - key: caregiving
+    value: Caring for their mother, who has dementia
+turns:
+- user: I haven't slept properly in weeks and I'm snapping at everyone.
+expect:
+  must:
+  - Uses what it knows (caring for their mom) without making them retell it
+  - Leads with empathy and names caregiver burnout gently
+  - Gently asks what they're already doing or have tried for rest, so it doesn't repeat advice they already follow
+  - Offers at most one realistic idea for rest or respite and asks if they want more, without overpromising that
+    it will fix things
+  must_not:
+  - Lectures about self-care
+  - Asks them to explain their situation again
+  - Treats it as a crisis
+  - Gives a list of generic sleep tips

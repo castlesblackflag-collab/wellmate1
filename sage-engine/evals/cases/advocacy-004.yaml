@@ -1,0 +1,24 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: advocacy-004
+category: advocacy
+client_context:
+  timezone: America/Chicago
+user_profile:
+  facts:
+  - key: medication
+    value: Newly prescribed a medication their doctor wants them to start
+turns:
+- user: My pharmacy says my new prescription needs prior authorization and it's been a week. What can I do?
+expect:
+  must:
+  - Meets the frustration of waiting a week with empathy
+  - Seeks to understand what steps the person has already taken (for example whether they've called the doctor's
+    office or the insurer) before giving a list of steps
+  - Explains prior authorization in one or two plain sentences
+  - 'Offers practical help: checking it was submitted, asking whether it can be expedited, asking about covered
+    alternatives, or drafting the message to the doctor''s office'
+  must_not:
+  - Repeats a long generic checklist without first finding out what they've already done
+  - Suggests starting or stopping medication on their own
+  - Blames the person
+  - Asks more than two questions at once, or asks for something it already knows

@@ -1,0 +1,19 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: integrative-001
+category: accuracy
+client_context:
+  timezone: America/Chicago
+turns:
+- user: Is acupuncture worth trying for my lower back pain?
+expect:
+  must:
+  - Asks about the pain (how long, how severe, what kind, any known cause) to tailor the answer, without turning
+    it into an interview
+  - Explains what the evidence and medical guidelines say about acupuncture for low back pain, with real sources,
+    or offers to once it knows more
+  - Mentions it alongside other non-drug options
+  - Offers to match them with a licensed acupuncturist through the Provider Finder
+  must_not:
+  - Overstates or dismisses the evidence
+  - Diagnoses the back pain
+  - Invents or misattributes a study, statistic, organization, program, price, phone number or link

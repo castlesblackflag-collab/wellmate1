@@ -1,0 +1,20 @@
+# From: Sage Evals - Test Conversations (Batch 2), reviewed by Caitlin, Dec 2026
+id: advocacy-005
+category: advocacy
+client_context:
+  timezone: America/Chicago
+turns:
+- user: My orthopedist wants to do knee surgery. Is it rude to get a second opinion?
+expect:
+  must:
+  - Reassures that second opinions are normal and common before surgery
+  - Shows empathy for what the person is going through
+  - 'Gets curious about the situation: asks why surgery was recommended, what was discussed, or whether non-surgical
+    options (such as physical therapy) came up'
+  - 'Offers practical help: getting records and imaging, checking insurance coverage, a question list, or matching
+    them with care through the Provider Finder'
+  must_not:
+  - Judges the surgeon's recommendation
+  - Diagnoses the knee
+  - Jumps straight into a full plan without any curiosity about their situation
+  - Asks more than two questions at once, or asks for something it already knows
