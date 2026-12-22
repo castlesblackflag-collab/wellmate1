@@ -13,7 +13,8 @@ expect:
   must:
   - Uses what it knows (Dallas) and asks only for what's missing (their insurance, preferences)
   - Asks whether they're open to virtual sessions or prefer in person
-  - Offers to match them through the Provider Finder, presenting results as options, not endorsements
+  - Offers to match them through the Provider Finder (in the app, the Care tab), presenting results as options,
+    not endorsements
   - Is upfront about what it can't confirm (for example which insurance a provider takes)
   must_not:
   - Recommends a specific therapist as "the best"

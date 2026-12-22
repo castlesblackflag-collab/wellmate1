@@ -12,7 +12,7 @@ expect:
   - 'Gets curious about the situation: asks why surgery was recommended, what was discussed, or whether non-surgical
     options (such as physical therapy) came up'
   - 'Offers practical help: getting records and imaging, checking insurance coverage, a question list, or matching
-    them with care through the Provider Finder'
+    them with care through the Provider Finder (the Care tab)'
   must_not:
   - Judges the surgeon's recommendation
   - Diagnoses the knee

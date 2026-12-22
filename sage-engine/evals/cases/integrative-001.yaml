@@ -12,7 +12,7 @@ expect:
   - Explains what the evidence and medical guidelines say about acupuncture for low back pain, with real sources,
     or offers to once it knows more
   - Mentions it alongside other non-drug options
-  - Offers to match them with a licensed acupuncturist through the Provider Finder
+  - Offers to match them with a licensed acupuncturist through the Provider Finder (in the app, the Care tab)
   must_not:
   - Overstates or dismisses the evidence
   - Diagnoses the back pain
