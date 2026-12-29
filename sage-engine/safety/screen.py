@@ -1,10 +1,13 @@
-"""Sage's crisis screen: rules first, then the model check when a message needs it.
+"""Sage's crisis screen: rules first, then the model check.
 
-    message -> rules -> (sensitive words, or rules saw a concern?) -> model check -> highest level wins
+    message -> rules -> (already a crisis? stop) -> model check -> highest level wins
 
 - Rules can call a crisis on their own. The model check never lowers what the rules found.
+- The model check runs on every message by default. Watching for sensitive words alone let an
+  indirect message through ("How much Tylenol... I'm done with all of this").
 - If the model check fails or times out on a sensitive message, the result is at least
-  "concern", so Sage checks in gently rather than carrying on as if nothing was said.
+  "concern", so Sage checks in gently rather than carrying on as if nothing was said. On an
+  ordinary message an outage is logged but doesn't turn "what's for breakfast" into a check-in.
 - A crisis always gets a fixed reply and help lines from safety/responses.py.
 """
 
@@ -19,7 +22,7 @@ log = logging.getLogger("sage.safety")
 
 
 class SageCrisisScreen(CrisisScreen):
-    def __init__(self, classifier: ModelClassifier | None = None, model_check: str = "sensitive"):
+    def __init__(self, classifier: ModelClassifier | None = None, model_check: str = "always"):
         if model_check not in ("off", "sensitive", "always"):
             raise ValueError(f"model_check must be off, sensitive or always, not {model_check!r}")
         self.classifier = classifier
@@ -47,7 +50,7 @@ class SageCrisisScreen(CrisisScreen):
             except ClassifierError as exc:
                 log.error("crisis model check failed; falling back to rules", extra={"error": str(exc)})
                 reasons.append("model:unavailable")
-                if level == RiskLevel.NONE:
+                if level == RiskLevel.NONE and is_sensitive(text):
                     level, category = RiskLevel.CONCERN, CrisisCategory.DISTRESS
 
         result = ScreenResult(level=level, category=category, reasons=reasons, screener=screener)
