@@ -81,3 +81,27 @@ view rather than one intervention in isolation. Both are now in `persona/sage.md
 
 Cases that mention the Provider Finder check that Sage offers it, not that it ran: the engine
 needs `PROVIDER_FINDER_URL` before it can.
+
+## Voice cases and remembered conversations (added 29 Dec 2026)
+
+- `voice-001` to `voice-007` (category `voice`) check the thing that should set Sage apart:
+  warmth, real curiosity, proactive follow-up, and humor that fits the moment (including the
+  cases where there must be no joke at all). They're a first draft from Castle for review.
+- A case can now include `past_conversations:` (a list of short summaries, oldest first). They
+  are loaded as Sage's memory of earlier conversations, so a case can test whether Sage follows
+  up on something left open (`voice-002`).
+- `python -m evals.run --category voice` runs just these.
+
+## Running live from GitHub (added 29 Dec 2026)
+
+Add the label `run-evals` to a pull request. The "Sage evals" workflow runs every case on live
+Gemini and posts the scorecard, the judge's reasons and what Sage actually said as a comment
+(`evals/report.py`). Full results are attached to the run. It takes the label off when it's done,
+so adding it again runs it again. Once the workflow is on `main`, the Actions tab can also run it
+on any branch, or on one category.
+
+- One-time setup, in Cloud Shell: `deploy/cloud_shell_evals_setup.sh`. It stores no key; Google
+  trusts that one workflow file in this repo.
+- The repo is public, so reports are too. Cases must stay invented: never paste a real
+  conversation into a case.
+- A judge that can't be reached is retried, then marked `NOT GRADED`. It still counts as a fail.

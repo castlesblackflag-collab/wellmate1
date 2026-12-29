@@ -17,8 +17,10 @@ log = logging.getLogger("sage.jobs")
 SUMMARY_PROMPT = (
     "You write short private notes that help a health guide remember past conversations. "
     "Summarize the conversation below in 2 to 4 sentences: what the person wanted, anything "
-    "they shared about their health, goals or circumstances, and anything left open to follow "
-    "up on. Write plainly, in the third person. Leave out anything the person asked not to keep."
+    "they shared about their health, goals or circumstances, and how they seemed to be doing. "
+    "End with the one thing a caring friend would ask about next time (an appointment coming "
+    "up, something they planned to try, a worry they left with), if there is one. Write "
+    "plainly, in the third person. Leave out anything the person asked not to keep."
 )
 
 

@@ -145,10 +145,6 @@ def main() -> int:
     return 0 if card["overall"]["passed"] == card["overall"]["cases"] else 1
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 _STEP_LABELS = {
     "setup": "Before the model starts (all setup)",
     "crisis_screen": "Crisis screen",
@@ -168,3 +164,7 @@ def _step_label(step: str) -> str:
     if step.startswith("tool_"):
         return f"Tool: {step[5:]}"
     return step
+
+
+if __name__ == "__main__":
+    sys.exit(main())

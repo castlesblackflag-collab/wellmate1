@@ -1,0 +1,92 @@
+name: Sage evals (live Gemini)
+
+# Runs Sage's test conversations against live Gemini and posts a readable report.
+#   - On a pull request: add the label "run-evals". The report appears as a comment.
+#   - Any branch: Actions tab > Sage evals > Run workflow (once this file is on main).
+# Google access is short-lived and keyless. One-time setup: sage-engine/deploy/cloud_shell_evals_setup.sh
+# Pull requests from forks never get Google access.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Only this category (for example voice or safety). Empty runs everything."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # lets Google recognise this workflow
+  pull-requests: write # posts the report
+
+concurrency:
+  group: sage-evals # one at a time, so runs don't eat each other's model quota
+
+jobs:
+  evals:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-evals' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: sage-engine
+    env:
+      GCP_PROJECT_ID: wellmate-i
+      SUPABASE_URL: https://ykuqamvykxltiajgjxki.supabase.co
+      CATEGORY: ${{ inputs.category }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: sage-engine/requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: wellmate-i
+          workload_identity_provider: projects/729651741048/locations/global/workloadIdentityPools/github/providers/wellmate1
+          service_account: sage-evals@wellmate-i.iam.gserviceaccount.com
+      - id: secrets
+        uses: google-github-actions/get-secretmanager-secrets@v3
+        with:
+          secrets: |-
+            supabase:wellmate-i/SUPABASE_SERVICE_KEY
+      - name: Run the conversations
+        env:
+          SUPABASE_SERVICE_KEY: ${{ steps.secrets.outputs.supabase }}
+        run: |
+          # Exit code 1 only means some conversations failed; the report says which. The step fails
+          # for real when there are no results to report.
+          python -u -m evals.run --save --notes "GitHub run of ${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
+            ${CATEGORY:+--category "$CATEGORY"} || true
+          RESULTS=$(ls -t evals/results/*.json | head -1)
+          python -m evals.report "$RESULTS" > evals/results/report.md
+          python -m evals.report "$RESULTS" --comment > evals/results/comment.md
+          cat evals/results/comment.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sage-eval-report
+          path: sage-engine/evals/results/
+          if-no-files-found: ignore
+      - name: Post the report on the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file evals/results/comment.md
+      - name: Remove the label so it can be added again
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label run-evals
