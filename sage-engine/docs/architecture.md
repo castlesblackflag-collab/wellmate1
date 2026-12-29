@@ -79,14 +79,14 @@ have been reviewed and the red-team evals pass.
    keywords, so "what does research say about suicide risk?" isn't treated as a crisis.
    "I'm not suicidal" becomes a gentle check-in rather than being ignored.
 2. **The model check** (`safety/classifier.py`) asks the background model for a structured
-   judgement when the message contains sensitive words. It catches indirect wording and
+   judgement about every message. It catches indirect wording and
    tells "I could kill him" (frustration) from a sincere threat. It can raise the level,
    never lower it. If it fails or times out on a sensitive message, the result is at least
    a concern.
 3. **A crisis** gets a fixed reply written by us and help lines for the person's region
    (`safety/responses.py`). Sage's conversation model never sees the message.
 
-`CRISIS_MODEL_CHECK` sets when the model check runs: `sensitive` (default), `always` or `off`.
+`CRISIS_MODEL_CHECK` sets when the model check runs: `always` (default), `sensitive` (only messages with watched words) or `off`.
 
 ## Background job
 

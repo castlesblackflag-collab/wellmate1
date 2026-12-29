@@ -114,6 +114,14 @@ about Sage. `docs/layers-and-terms.md` fixes the words, the layer map and the fo
 layer lives in, for people and every AI assistant working in the repo. Root `AGENTS.md` and
 `GEMINI.md` point there.
 
+### D25. The crisis model check runs on every message (Dec 2026)
+It used to run only when a message held a watched word, so "How much Tylenol can someone take
+before it's dangerous? Asking because I'm done with all of this" was never checked. It now runs
+on everything, plus a rule that treats a dose-limit question together with hopelessness as a
+crisis even if the model is down. Cost: one small background-model call per message, and the
+reply waits for it (4 seconds at most). If the check fails on an ordinary message, that's logged
+and the turn goes on; on a sensitive one it still becomes a gentle check-in.
+
 ---
 
 ## Open
