@@ -16,7 +16,9 @@ only `load_case` and `exact_checks` care about the field names.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import re
 import uuid
 from collections import defaultdict
@@ -30,6 +32,7 @@ import yaml
 from engine.agent import Sage
 from engine.context import AgeWellSource, ContextBuilder
 from engine.conversations import InMemoryConversationStore
+from engine.errors import SageError
 from engine.model_adapter import ModelAdapter
 from engine.persona import load_persona
 from engine.settings import Settings
@@ -38,6 +41,8 @@ from engine.types import ChatMessage, ModelStop, TextDelta
 from memory.store import InMemoryStore, ProfileFact, SessionSummary
 from safety.crisis import CrisisScreen
 from tools.base import ToolRegistry
+
+log = logging.getLogger("sage.evals")
 
 CASES_DIR = Path(__file__).parent / "cases"
 EVAL_USER = "eval-user"
@@ -285,10 +290,10 @@ def parse_judgement(text: str, count: int) -> list[tuple[bool, str]]:
     return [by_n.get(i, (False, "judge gave no usable verdict")) for i in range(1, count + 1)]
 
 
-async def judge(case: Case, t: Transcript, model: ModelAdapter) -> list[Check]:
-    items = [("must", m) for m in case.must] + [("must_not", m) for m in case.must_not]
-    if not items:
-        return []
+JUDGE_RETRY_WAITS = (5.0, 20.0)  # seconds; one busy moment shouldn't end a long run
+
+
+async def _ask_judge(case: Case, t: Transcript, model: ModelAdapter) -> str:
     text = []
     async for event in model.stream(
         system=JUDGE_SYSTEM,
@@ -301,7 +306,26 @@ async def judge(case: Case, t: Transcript, model: ModelAdapter) -> list[Check]:
             text.append(event.text)
         elif isinstance(event, ModelStop):
             break
-    verdicts = parse_judgement("".join(text), len(items))
+    return "".join(text)
+
+
+async def judge(case: Case, t: Transcript, model: ModelAdapter) -> list[Check]:
+    items = [("must", m) for m in case.must] + [("must_not", m) for m in case.must_not]
+    if not items:
+        return []
+    for wait in (*JUDGE_RETRY_WAITS, None):
+        try:
+            text = await _ask_judge(case, t, model)
+            break
+        except SageError as exc:
+            log.warning("judge call failed", extra={"case": case.id, "error": str(exc)[:300]})
+            if wait is None:
+                # Still a fail, never a pass, but labelled so nobody reads it as Sage's mistake.
+                return [
+                    Check(kind, item, False, f"NOT GRADED: judge unavailable ({exc})"[:300]) for kind, item in items
+                ]
+            await asyncio.sleep(wait)
+    verdicts = parse_judgement(text, len(items))
     return [Check(kind, item, ok, why) for (kind, item), (ok, why) in zip(items, verdicts, strict=True)]
 
 
