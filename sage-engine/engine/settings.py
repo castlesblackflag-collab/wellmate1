@@ -108,6 +108,8 @@ class Settings(BaseSettings):
     library_prefetch: bool = True
     library_prefetch_results: int = 4
     library_prefetch_min_similarity: float = 0.45
+    # Offer Sage a few jokes from persona/jokes.txt on light turns (engine/humor.py decides when).
+    humor_enabled: bool = True
     summary_count: int = 3  # past-session summaries included in context
     idle_minutes_before_close: int = 30  # background job closes and summarizes after this
 

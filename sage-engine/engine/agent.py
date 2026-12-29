@@ -16,7 +16,7 @@ import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
-from engine import __version__
+from engine import __version__, humor
 from engine.context import CONCERN_NOTE, ContextBuilder
 from engine.conversations import Conversation, ConversationStore
 from engine.errors import NotFoundError, SageError, error_body
@@ -184,6 +184,12 @@ class Sage:
                 tools_used.append("knowledge_search")
                 system += "\n\n" + _library_section([r for r, _ in library])
             history = await history_task
+            if humor.is_first_message(history):
+                system += "\n\n" + humor.FIRST_MESSAGE_NOTE
+            if self.settings.humor_enabled:
+                drawer = humor.drawer_for_turn(message, screen, history, seed=f"{conversation.id}:{len(history)}")
+                if drawer:
+                    system += "\n\n" + drawer
             timer.add("setup", setup_started)
             new_messages: list[ChatMessage] = []
             reply_parts: list[str] = []

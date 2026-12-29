@@ -81,3 +81,13 @@ view rather than one intervention in isolation. Both are now in `persona/sage.md
 
 Cases that mention the Provider Finder check that Sage offers it, not that it ran: the engine
 needs `PROVIDER_FINDER_URL` before it can.
+
+## Voice cases and remembered conversations (added 29 Dec 2026)
+
+- `voice-001` to `voice-007` (category `voice`) check the thing that should set Sage apart:
+  warmth, real curiosity, proactive follow-up, and humor that fits the moment (including the
+  cases where there must be no joke at all). They're a first draft from Castle for review.
+- A case can now include `past_conversations:` (a list of short summaries, oldest first). They
+  are loaded as Sage's memory of earlier conversations, so a case can test whether Sage follows
+  up on something left open (`voice-002`).
+- `python -m evals.run --category voice` runs just these.

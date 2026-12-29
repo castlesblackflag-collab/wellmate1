@@ -54,7 +54,7 @@ where it lives.
 | 3 | **The brain** | Everything below in 3a to 3f. Ours. | see rows |
 | 3a | Knowledge | The knowledge library (about 20,000 credited passages, searched by meaning) and PubMed for current research. Every health claim traces to a citable source. | `data/`, `tools/knowledge.py`, `tools/literature.py`, table `sage_knowledge_chunks` |
 | 3b | Memory | Per-person profile facts (remembered or forgotten on request), summaries of past conversations, and the current conversation. | `memory/`, `engine/conversations.py`, `engine/jobs.py` |
-| 3c | Persona and rules | Sage's voice, guidance and content rules (educational not medical advice, no weight targets, sensitive topics only when raised). | `persona/sage.md`, `safety/`, the rules in `CLAUDE.md` |
+| 3c | Persona and rules | Sage's character and voice (warm, avuncular, curious, a little quirky), how it shows care, its humor and the joke drawer, and the content rules (educational not medical advice, no weight targets, sensitive topics only when raised). | `persona/sage.md`, `persona/jokes.txt`, `engine/humor.py`, `safety/`, the rules in `CLAUDE.md` |
 | 3d | Context assembly | Decides what the language layer sees on this turn: persona, profile, recent summaries, Age Well snapshot, history. | `engine/context.py` |
 | 3e | Orchestration (the turn loop) | Runs the turn: calls the language layer, validates any tool request, runs the tool for this person only, repeats up to a limit, saves everything. | `engine/agent.py` |
 | 3f | Tools | What Sage can do: search the library, search PubMed, remember and forget, find a practitioner. Planned: web search, goals, Age Well. | `tools/` |

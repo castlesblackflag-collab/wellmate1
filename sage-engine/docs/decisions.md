@@ -114,6 +114,18 @@ about Sage. `docs/layers-and-terms.md` fixes the words, the layer map and the fo
 layer lives in, for people and every AI assistant working in the repo. Root `AGENTS.md` and
 `GEMINI.md` point there.
 
+### D24. Sage's warmth and humor are built into the brain, and graded (Dec 2026)
+Sage is meant to stand apart by not being clinical: avuncular, caring, quirky and curious.
+Nothing is trained, so this is done in four places. (1) The persona describes a character and
+the behaviors that show care (notice, remember, ask, offer), with side-by-side examples, since
+examples carry voice better than rules. (2) `engine/humor.py` offers a few jokes from
+`persona/jokes.txt` only on light turns, at most one drawer joke per conversation, and never
+when the message, recent turns or the crisis screen suggest a hard moment; the language layer
+still decides whether one fits. (3) The first message of a conversation carries a note to pick
+up what was left open last time, and session summaries now end with the thing worth asking
+about. (4) `voice` eval cases grade warmth, follow-up and joke judgment on every run.
+`HUMOR_ENABLED=false` turns the drawer off. Not yet run live on Gemini.
+
 ---
 
 ## Open

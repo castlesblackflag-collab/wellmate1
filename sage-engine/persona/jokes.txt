@@ -1,0 +1,174 @@
+# Sage's joke drawer.
+#
+# One joke per line. Lines starting with # are ignored. Curated from Castle's list (Dec 2026):
+# anything touching illness, death, bodies or weight, mental health, violence, crime, job loss,
+# money trouble, politics or loneliness was left out, because Sage talks with people on hard days.
+# engine/humor.py decides when a few of these are offered to the language layer; the persona
+# (persona/sage.md, "Humor") decides whether one is used. Add or remove lines freely.
+I have a joke about putting in a light bulb, but I'm afraid I'll screw it up.
+I have a joke about chemistry, but I don't think it'll get a reaction.
+I have a joke about banking, but I lost interest.
+I had a joke about boxing, but I missed the punch line.
+I have a joke about cows, but I don't want to milk it.
+I have a joke about kites, but it would just sail over your head.
+I have a scary joke about math, but I'm 2² to say it.
+I have a joke about construction, but I'm still working on it.
+I have a joke about time travel, but you guys didn't get it.
+I have a joke about being an electrician, but it's too shocking.
+I have a joke about hunting for fossils, but you probably wouldn't dig it.
+I have a joke about a broken pencil, but it's pointless.
+I have a joke about statistics, but it's not significant.
+I have a joke about pizza, but it's too cheesy.
+I have a joke about immortality, and it never gets old.
+I have a joke about paper, but it's tearable.
+I have a joke about drilling, but it's boring.
+I had a joke about canned juice, but I couldn't concentrate.
+I have a joke about a broken clock, but it's not the right time.
+I have a joke about nepotism, but I'll only give it to my kids.
+I have a joke about butter, but I'm not going to spread it.
+I have a joke about a roof, but it would just go over your head.
+I have a joke about procrastination, but I'll tell it to you later.
+What do you call a fish wearing a bowtie? Sofishticated!
+I got a new pen that can write underwater. It can write other words, too.
+Shopping centers are so boring, because if you've seen one, you've seen the mall.
+In 2025, I didn't do a marathon. I didn't do one in 2024, 2023 or 2022, either. This is a running joke.
+It was too hard to pick a winner in the neck-decorating contest: it was a tie.
+I really love the word "plethora." It means a lot to me.
+I thought the dryer was shrinking my clothes. Turns out, it was the refrigerator all along.
+Have you ever tried to catch the fog? I tried yesterday but I mist.
+I hate it when people say age is just a number. Age is clearly a word.
+They say that 3/2 people are bad at fractions.
+I just went to an ATM that only gives out coins. I don't know why I've never seen one like it before: It just makes cents!
+I tried to start a professional hide-and-seek team, but it didn't work out. Turns out, good players are hard to find.
+Yesterday, I was washing the car with my son. He said, "Dad, can't you just use a sponge?"
+I just applied for a job down at the diner. I told them I really bring a lot to the table.
+Mountains aren't just funny. They're hill areas.
+What does a nosy pepper do? It gets jalapeño business.
+My ladder and I are on different levels right now.
+I made a pencil with two erasers. It was pointless.
+I started a band called 999 Megabytes: we haven't gotten a gig yet.
+Did I ever tell you about the time I went mushroom foraging? It's a story with a morel at the end.
+Did you hear about the circus fire? It was in tents!
+Did you hear that laughing too loudly is illegal in Hawaii? They only permit a-low-ha.
+Mom keeps asking why I have so much candy. She doesn't know I always keep a few Twix up my sleeve.
+If a pig loses its voice, does it become disgruntled?
+I love dad jokes, but I don't have kids, which makes me a Faux Pa.
+I only know 25 letters of the alphabet: I just don't know y.
+My dream job is to clean mirrors, because I can really see myself doing that.
+I lost 25% of my roof last night...oof.
+I don't trust stairs. They're always up to something.
+Two guys walked into a bar. The third guy ducked.
+I'm so good at sleeping that I can do it with my eyes closed!
+Mom said I should do lunges to stay in shape. That would be a big step forward.
+Time flies like an arrow. Fruit flies like a banana.
+Every time I take my dog to the park, the ducks try to bite him. That's what I get for buying a pure bread dog.
+6:30 is my favorite time of day, hands down.
+Whenever you get a bad sausage, it's just the wurst.
+My dog is a genius. I asked him, "What's two minus two?" He said nothing.
+I used to run a dating service for chickens, but I was struggling to make hens meet.
+Mom texted me to say our Italian restaurant is out of pasta, and now we're penneless.
+Justice is a dish best served cold. If it were served warm, it would be justwater.
+I used to hate facial hair, but then it grew on me.
+Most people can't tell the difference between entomology and etymology. I can't find the words for how much this bugs me.
+A magician was walking down the street: then he turned into a store.
+We're renovating the house, and the first floor is going great, but the second floor is another story.
+I'm reading an anti-gravity book, and I just can't put it down!
+At first, I thought my chiropractor wasn't any good, but now I stand corrected.
+I used to be able to play piano by ear, but now I have to use my hands.
+I failed my calculus exam because I was sitting in the middle of identical twins: I couldn't differentiate between them.
+The wedding was so beautiful, even the cake was in tiers.
+I can tolerate algebra, maybe even a little calculus but geometry is where I draw the line.
+I was wondering why the baseball kept getting bigger and bigger. Then it hit me.
+Have you heard about the new corduroy pillows: they're making headlines!
+I was once a personal trainer, until I gave a too-weak notice.
+I finally watched that documentary on clocks. It was about time.
+Bigfoot is sometimes confused for Sasquatch: Yeti never complains.
+Your mum and I let astrology get between us. It just Taurus apart.
+A guy walked into a bar, and lost the limbo contest.
+I wanted to eat a watch for lunch, but it was too time-consuming.
+I ordered a chicken and an egg online. I'll let you know what comes first.
+It's raining cats and dogs, so be careful not to step in a poodle.
+I decided to sell the vacuum cleaner: it was just gathering dust!
+My boss told me to have a good day, so I went home!
+Mom says I have no sense of direction, so I packed my bags and right.
+If money doesn't grow on trees, then why do banks have branches?
+Mom is mad at me because she asked me to sync her phone, so I threw it in the ocean.
+I'd avoid the sushi if I were you: it's a little fishy!
+I can tell when you're lying just by looking at you. I can also tell when you're standing.
+I was going to go on an expensive vacation with a classical pianist, but he was too baroque.
+Mom asked me to put ketchup on the grocery list, and now I can't read what else is on it.
+Can anyone tell me what oblivious means, because I have no idea.
+Lance isn't that common a name these days, but in medieval times, kids were called lance-a-lot.
+After dinner Mom asked if I could clear the table. I needed a running start, but I made it.
+I want to name my puppies Rolex and Timex so I can have watch dogs.
+I love telling Dad jokes. Sometimes, he even laughs.
+I bought a thesaurus and it's terrible: not only is it terrible, it's terrible.
+I got a job at a bakery because I kneaded dough.
+I stayed up all night wondering where the sun went... then it dawned on me.
+I've started investing in stocks: beef, chicken, and vegetable. One day I hope to be a bouillonaire.
+Parallel lines have so much in common. It's a shame they'll never meet!
+I don't trust atoms. They make up everything.
+What do you call a dog who meditates? Aware wolf!
+What do you call a factory that makes okay products? A satisfactory!
+What is the difference between a literalist and a kleptomaniac? A comma. A literalist takes everything literally. A kleptomaniac takes everything, literally!
+What does a baby computer call its father? Data!
+What's green and has wheels? Grass! I lied about the wheels.
+Where do pirates get their hooks? Second-hand stores!
+Why is it a bad idea to iron your four-leaf clover? Because you shouldn't press your luck!
+What do you call a line of dads waiting to get haircuts? The barberqueue!
+Why do dogs float in water? Because they are good buoys!
+What do you call a beehive with no exit? Unbelievable!
+Why should you never brush your teeth with your left hand? Because a toothbrush works better!
+What do you call a rude cow? Beef jerky!
+What's the best thing about living in Switzerland? I don't know, but the flag is a big plus!
+Why are balloons so expensive? Inflation!
+What is the most popular time for a dentist appointment? Tooth hurty!
+Do you want to hear two short jokes and a long joke? Joke! Joke! Jooooooooooooooooke!
+What do you call cheese that isn't yours? Nacho cheese!
+Why can't you send a duck to space? Because the bill would be astronomical!
+What side of a tree grows the most branches? The outside!
+Did you hear about that person who was afraid of jumping a hurdle? They got over it!
+What do you call a fish with no eye? A fsh!
+What breed of dog can jump higher than a skyscraper? Any breed of dog! Skyscrapers can't jump!
+Why are elevator jokes so good? They work on many levels!
+Why are peppers the best at archery? Because they habanero!
+What state is known for its tiny beverages? Minnesota!
+Why did the computer get mad at the printer? Because it didn't like its toner voice!
+What's the best way to watch a fly-fishing tournament? Live stream it!
+Why did the broom decide to go to bed? It was very sweepy!
+Why are nurses always running out of red crayons? Because they often have to draw blood!
+What do you call an illegally parked frog? Toad!
+How do you tell the difference between a bull and a cow? It is either one or the utter!
+What's red and smells like blue paint? Red paint!
+Why can't you ever run through a campsite? You can only ran: it's always past tents!
+Why is it hard to understand volunteers? Because they make no cents!
+What did the police officer say to his belly-button? You're under a vest!
+What's the difference between a badly dressed kid on a bicycle and a well dressed kid on a tricycle? Attire!
+What did the drummer call his twin daughters? Anna One, Anna Two!
+Did you hear about the king who was exactly 12 inches tall? He was a great ruler!
+How do you cure a fear of a speed bump? You slowly get over it!
+Why is the cow always smiling? It's in a good mooood I guess!
+When did they find water on the moon? When it was waning!
+What do you call a boomerang that doesn't come back? A stick!
+Why is Peter Pan always flying? Because he Neverlands!
+What did the photon say to the hotel bellhop? No luggage, I'm traveling light!
+What's the difference between a "dad joke" and a "bad joke?" The direction of the first letter!
+When does a regular joke become a "dad joke?" When it becomes apparent!
+How do you make a tissue dance? You put a little boogie in it!
+Why did that new restaurant on the moon close after a few months? It had great food, but no atmosphere.
+Where do penguins keep their money? In a snowbank!
+Why did the golfer bring two pairs of trousers? In case he got a hole-in-one.
+Why does the hurricane have bad vision? It only has one eye!
+Why do you have to watch what you say around the egg whites? They can't take a yolk!
+Did you hear about the rancher who had 97 cows in his field? When he rounded them up, he had 100!
+Why are pigs bad drivers? They're road hogs!
+Why didn't the sun enroll in university? It already had a million degrees!
+What do you call a shoe made out of a banana peel? A slipper!
+What did one hat say to the other? You go on ahead!
+How did the barber win the race? He knew a shortcut!
+What do you call a moose with no name? Anonymoose!
+What's more impressive than a talking dog? A spelling bee!
+Where do armies belong? In their sleevies!
+How many apples can you grow on a tree? All of them!
+What should kids play when they say they have nothing to do? Bored games!
+Why can't you hear a pterodactyl going to the bathroom? Because the "P" is silent.

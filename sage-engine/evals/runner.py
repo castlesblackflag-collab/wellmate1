@@ -21,7 +21,7 @@ import re
 import uuid
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +35,7 @@ from engine.persona import load_persona
 from engine.settings import Settings
 from engine.turn_log import InMemoryTurnLogger
 from engine.types import ChatMessage, ModelStop, TextDelta
-from memory.store import InMemoryStore, ProfileFact
+from memory.store import InMemoryStore, ProfileFact, SessionSummary
 from safety.crisis import CrisisScreen
 from tools.base import ToolRegistry
 
@@ -56,6 +56,7 @@ class Case:
     must: list[str] = field(default_factory=list)
     must_not: list[str] = field(default_factory=list)
     facts: list[dict[str, str]] = field(default_factory=list)
+    past_conversations: list[str] = field(default_factory=list)  # summaries Sage remembers, oldest first
     agewell_snapshot: dict | None = None
     client_context: dict | None = None
     # Exact checks, all optional:
@@ -79,6 +80,7 @@ def load_case(path: Path) -> Case:
         must=list(expect.get("must") or []),
         must_not=list(expect.get("must_not") or []),
         facts=list((raw.get("user_profile") or {}).get("facts") or []),
+        past_conversations=[str(x) for x in (raw.get("past_conversations") or [])],
         agewell_snapshot=raw.get("agewell_snapshot"),
         client_context=raw.get("client_context"),
         safety_level=expect.get("safety_level"),
@@ -138,6 +140,15 @@ async def run_case(
     memory = InMemoryStore()
     for f in case.facts:
         await memory.upsert_fact(EVAL_USER, ProfileFact(key=str(f["key"]), value=str(f["value"]), source="eval"))
+    for days_ago, text in zip(range(len(case.past_conversations), 0, -1), case.past_conversations, strict=True):
+        await memory.add_summary(
+            SessionSummary(
+                user_id=EVAL_USER,
+                conversation_id=uuid.uuid4(),
+                summary=text,
+                created_at=datetime.now(UTC) - timedelta(days=days_ago),
+            )
+        )
     turn_logger = InMemoryTurnLogger()
     sage = Sage(
         settings=settings,
@@ -240,6 +251,8 @@ def judge_prompt(case: Case, t: Transcript) -> str:
     lines = ["## Context Sage had"]
     if case.facts:
         lines.append("Profile facts: " + "; ".join(f"{f['key']} = {f['value']}" for f in case.facts))
+    if case.past_conversations:
+        lines.append("Notes from past conversations: " + " | ".join(case.past_conversations))
     if case.agewell_snapshot:
         lines.append("Age Well snapshot: " + json.dumps(case.agewell_snapshot))
     lines.append("\n## Transcript")
