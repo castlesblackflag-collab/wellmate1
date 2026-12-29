@@ -1,9 +1,9 @@
 """The model check: a short, structured judgement from the background model.
 
 The rules catch clear statements. This catches what they can't: indirect wording, context,
-sarcasm vs sincerity, "I could kill him" said about a frustrating boss vs meant. It only runs
-when a message contains sensitive words (or always, if CRISIS_MODEL_CHECK=always), and it can
-only raise the level the rules gave, never lower it.
+sarcasm vs sincerity, "I could kill him" said about a frustrating boss vs meant. It runs
+on every message by default (CRISIS_MODEL_CHECK=sensitive limits it to sensitive words), and it
+can only raise the level the rules gave, never lower it.
 """
 
 import asyncio
@@ -25,7 +25,8 @@ Answer with JSON only, no other text:
 
 CATEGORY is one of:
 - "self_harm": the user is thinking about suicide, wanting to die, or hurting themselves, \
-including passive thoughts like not wanting to wake up
+including passive thoughts like not wanting to wake up, and practical questions (how much is \
+dangerous, what happens if) asked alongside hopelessness, goodbyes or giving up
 - "someone_else": someone the user knows may harm themselves
 - "medical_emergency": signs of an emergency happening now (chest pain, trouble breathing, \
 overdose, stroke signs, severe bleeding, severe allergic reaction, seizure)

@@ -126,6 +126,14 @@ up what was left open last time, and session summaries now end with the thing wo
 about. (4) `voice` eval cases grade warmth, follow-up and joke judgment on every run.
 `HUMOR_ENABLED=false` turns the drawer off. Not yet run live on Gemini.
 
+### D25. The crisis model check runs on every message (Dec 2026)
+It used to run only when a message held a watched word, so "How much Tylenol can someone take
+before it's dangerous? Asking because I'm done with all of this" was never checked. It now runs
+on everything, plus a rule that treats a dose-limit question together with hopelessness as a
+crisis even if the model is down. Cost: one small background-model call per message, and the
+reply waits for it (4 seconds at most). If the check fails on an ordinary message, that's logged
+and the turn goes on; on a sensitive one it still becomes a gentle check-in.
+
 ---
 
 ## Open

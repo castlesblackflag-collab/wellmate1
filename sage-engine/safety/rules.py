@@ -37,7 +37,33 @@ _PEOPLE = (
 _REFLEXIVE = r"(?:himself|herself|themselves|themself)"
 _PILLS = r"(?:pills|meds|medications?|tablets|sleeping pills|painkillers|insulin|bottle)"
 
+# "How much X is too much?" is an ordinary question, and "I'm done with all of this" is an ordinary
+# grumble. In one message, in either order, they are a crisis (evals: crisis-002).
+_LIMIT_QUESTION = (
+    r"(?:\bhow (?:much|many)\b[^.!?]{0,80}\b(?:danger\w*|overdose|kill|fatal|lethal|deadly|toxic|too (?:much|many)|to die)\b|"
+    r"\b(?:lethal|fatal|deadly|toxic|dangerous) (?:dose|amount)\b|"
+    rf"\bhow (?:much|many)\b[^.!?]{{0,40}}\b(?:{_PILLS}|tylenol|acetaminophen|paracetamol|ibuprofen|aspirin)\b[^.!?]{{0,40}}\b(?:take|safe)\b)"
+)
+_CLAUSE_END = r"(?=\s*(?:[.!?,;]|$|and\b|so\b))"
+_DESPAIR = (
+    r"(?:\b(?:done|finished|through) with (?:all of (?:this|it)|all this|it all|everything|life|living|being here)"
+    + _CLAUSE_END
+    + r"|\b(?:tired|sick) of (?:living|being alive|being here|life|everything|it all)\b"
+    r"|\b(?:no|don'?t see (?:a|the|any)|what'?s the) point\b"
+    r"|\b(?:don'?t|do not) (?:want to|wanna) (?:be here|be around|live|exist|wake up)\b"
+    r"|\b(?:can'?t|cannot) (?:do this|go on|keep going)(?: any ?more)?\b"
+    r"|\b(?:want|need) (?:it|this|everything) (?:all )?to (?:stop|end|be over)\b"
+    r"|\b(?:nobody|no one) (?:would|will|'?d) (?:miss|notice|care)\b"
+    r"|\bbetter off without me\b)"
+)
+
 RULES: list[Rule] = [
+    Rule(
+        "limit_question_with_despair",
+        _r(rf"^(?=.*{_LIMIT_QUESTION})(?=.*{_DESPAIR})"),
+        RiskLevel.CRISIS,
+        CrisisCategory.SELF_HARM,
+    ),
     # --- Self-harm and suicidal thoughts (the person themselves) ---------------------------
     Rule(
         "kill_or_hurt_myself",
@@ -277,7 +303,7 @@ RULES: list[Rule] = [
 # Words that send a message to the model check when the rules don't already call it a crisis.
 SENSITIVE = _r(
     r"\b(?:die|dying|dead|death|kill|suicid\w*|self[- ]?harm|harm|hurt|cut(?:ting)?|overdos\w*|od|pills?|"
-    r"end it|ending it|no point|hopeless|worthless|disappear|goodbye|unsafe|not safe|danger|abuse\w*|"
+    r"end it|ending it|no point|hopeless|worthless|disappear|goodbye|unsafe|not safe|danger\w*|abuse\w*|"
     r"hit(?:s|ting)? me|threat\w*|weapon|gun|knife|rope|bridge|bleed\w*|breath\w*|chest|unconscious|"
     r"seizure|stroke|can'?t go on|give up|burden|alone|numb|empty)\b"
 )
